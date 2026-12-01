@@ -21,7 +21,7 @@ Examples assume an initialized `client`. Install and API key setup are in [quick
 - **Send an `Idempotency-Key`: a new one per run, the same one when retrying a create.** A key reused within 25 hours returns the earlier run; a retry with a new key starts, and bills, a second run.
 - **Runs finish asynchronously**, in 10 to 120 seconds; Outlook clients usually report last. Read the run every 10 seconds for up to 5 minutes. It's done at `COMPLETED` or `FAILED`; each device settles on its own, and one failing device doesn't fail the run.
 - **Screenshot URLs are short-lived signed links**, re-signed on every read. Download the images when you read the run, and read it again for fresh links later.
-- Runs can't be cancelled or deleted. Past runs are in `client.notifications.previews.runs.list(templateId)` (MCP: `list_preview_runs`) and the editor's **Preview history**. Screenshots are kept for the plan's log retention (30 days on Developer and Business, 365 on Enterprise), so download any you need to keep.
+- Runs can't be cancelled or deleted. Past runs are in `client.notifications.previews.runs.list(templateId)` (MCP: `list_preview_runs`) and the editor's **Preview history**. Screenshots are kept only as long as the plan keeps message logs, so download any you need to keep.
 
 ### Common Mistakes
 
