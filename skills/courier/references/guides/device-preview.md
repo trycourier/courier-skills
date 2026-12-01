@@ -1,6 +1,6 @@
 # Device Preview
 
-Device Preview renders a template's email on real email clients (Outlook, Gmail, Apple Mail, webmail, light and dark mode) and returns a screenshot from each. An agent can start a run, read the screenshots, fix what it sees, and run again, all before anything is sent.
+Device Preview renders a template's email on real email clients (Outlook, Gmail, Apple Mail, webmail, light and dark mode) and returns a screenshot from each. An agent can start a run, read the screenshots, fix what it sees, and run again, all before anything is sent. It works for email that Courier doesn't send, too: put the HTML in a template and preview that ([Preview HTML from another platform](#preview-html-from-another-platform)). No email provider is needed.
 
 Examples assume an initialized `client`. Install and API key setup are in [quickstart.md](./quickstart.md).
 
