@@ -6,7 +6,7 @@
 
 ### Rules
 - Template IDs use the `nt_` prefix (e.g., `nt_01kmrbq6ypf25tsge12qek41r0`). Older templates may have other formats, and the prefix doesn't tell you which editor built a template (see [Legacy templates](#legacy-templates))
-- Create templates with `content.scope: "strict"` and prefix every variable: `{{data.order_id}}`, `{{profile.email}}`. Without it `{{data.order_id}}` renders empty (see [Variables](#variables))
+- Prefix every variable with its root: `{{data.order_id}}`, `{{profile.email}}`. Templates are `scope: "strict"`, so a bare `{{order_id}}` renders empty (see [Variables](#variables))
 - Send by the `nt_...` ID or by a template alias passed as `template`. Set an alias with `notification.alias` on create or replace, or in Design Studio. See [Templates as Code](./templates-as-code.md#template-aliases)
 - Treat template IDs as opaque, workspace-specific values (they vary by environment and should not encode business meaning)
 - Templates are created in **DRAFT** by default, and sends use only the published version. Publish with `publish(id)`, or pass `state: "PUBLISHED"` on create to do both in one call
@@ -20,7 +20,7 @@
 - Archive a template with `DELETE /notifications/{id}` (or `client.notifications.archive(id)` in the SDK). Note: `POST /notifications/{id}/archive` does **not** exist and returns 404, the archive operation uses the `DELETE` method.
 - Confirm final visuals from a rendered test send — `GET /messages/{id}/output` returns the exact email recipients receive (see [Verify the Rendered Output](#verify-the-rendered-output))
 - To see the email on real clients (Outlook, Gmail, Apple Mail, dark mode) before sending, run a [Device Preview](./device-preview.md) on the draft
-- Keep `scope`, element `id`s and `locales` when you write content back: a `putContent` without them resets scope and deletes translations ([localization.md](./localization.md))
+- Keep element `id`s and `locales` when you write content back: a `putContent` without them deletes translations ([localization.md](./localization.md))
 - Managing templates from a repo (CI, drift detection, promotion): see [Templates as Code](./templates-as-code.md)
 
 ---
@@ -93,7 +93,8 @@ Hi {{profile.first_name}}, your order {{data.order_id}} shipped to {{profile.ema
 | `brand` | The brand applied to the send | `{{brand.colors.primary}}` |
 | `$.item` | The current item inside a List block loop | `{{$.item.sku}}` |
 
-- **Workspace templates are `scope: "strict"`**, whether built in Design Studio or created through the API without `scope`. A bare `{{order_id}}` resolves to nothing, and a bare helper name (`{{path}}`) calls the helper. Default scope (older-designer templates, inline sends) spreads `data` onto the root: bare names work, `{{data.order_id}}` renders empty.
+- **Templates are `scope: "strict"`: write `{{data.order_id}}`.** Every write stores strict, through the API (workspace, journey and broadcast templates) or Design Studio, and a `scope` you send is ignored. A bare `{{order_id}}` resolves to nothing, and a bare helper name (`{{path}}`) calls the helper.
+- **Inline content and older templates read data at the root.** Inline `message.content` on a send takes `{{order_id}}`. So does a template last written before 2026-11-24 without `scope`, until its next write stores strict: move its variables to `data.` in that same write, or they render empty. For tenant templates from older embedded editors, see the [docs](https://www.courier.com/docs/design/templates/variables#prefix-every-variable).
 - **Read the tenant through `{{tenant.id}}`.** `{{context.tenant_id}}` resolves to an empty string.
 - **Profile values aren't copied into `data`.** If the email is on the profile, write `{{profile.email}}`; `{{data.email}}` only works when you send it in `data`.
 - **A missing variable doesn't fail the send.** A missing double-brace variable (`{{data.coupon}}`) renders as an empty string; supply a fallback with `{{default data.value "fallback"}}`. A missing single-brace variable (`{order.total}`, the older designer's syntax) stays in the output as literal text.
@@ -168,8 +169,6 @@ const response = await client.notifications.create({
     routing: { strategy_id: "rs_..." },
     content: {
       version: "2022-01-01",
-      // @ts-expect-error accepted by the API, missing from the SDK type
-      scope: "strict",
       elements: [
         {
           type: "channel",
@@ -238,7 +237,7 @@ const edit = (els: any[]): void => els.forEach((el) => {
 
 strip(draft.elements);
 edit(draft.elements);
-await client.notifications.putContent("nt_01abc123", { content: { version: draft.version, scope: (draft as any).scope, elements: draft.elements } as any });
+await client.notifications.putContent("nt_01abc123", { content: { version: draft.version, elements: draft.elements } as any });
 ```
 
 **Python:** the same calls are `retrieve_content(id, version="draft")` (a plain dict) and `put_content(id, content={"version": ..., "elements": ...})`; strip and edit the dict the same way.
@@ -312,7 +311,7 @@ const copy = await client.notifications.create({
     brand: source.brand,
     subscription: source.subscription,
     routing: source.routing,
-    content: { version: content.version, scope: (content as any).scope, elements } as any,
+    content: { version: content.version, elements } as any,
   },
 });
 ```
@@ -356,8 +355,6 @@ const template = await client.notifications.create({
     routing: { strategy_id: "rs_..." },
     content: {
       version: "2022-01-01",
-      // @ts-expect-error accepted by the API, missing from the SDK type
-      scope: "strict",
       elements: [
         {
           type: "channel",

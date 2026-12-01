@@ -15,6 +15,7 @@ Elemental is Courier's JSON-based templating language. It defines the `content` 
 - **Wrap stored template content in `channel` elements**, one per channel. Create rejects flat top-level elements with a `400`. `replace` and `putContent` still store them, but Design Studio can't open the result, so wrap on every write. Inline sends need no `channel` wrapper.
 - When `channel` elements appear at the top level, **every** top-level sibling must also be a `channel` element.
 - Control flow (`if`, `loop`, `ref`, `channels`) works on any element type. For a subject or title that changes with the data, put the condition inside the `meta` element's `title` (see [meta](#meta)).
+- Examples write variables as `{{data.field}}`, since templates are `scope: "strict"`. Inline `message.content` reads data at the root, so drop the prefix there ([templates.md](./templates.md#variables)).
 
 ### Common Mistakes
 - Nesting `channel` elements inside other `channel` elements (they must be top-level siblings).
@@ -66,14 +67,14 @@ Sets the notification title (email subject line, push notification title).
   "locales": { "fr": { "title": "{{#if (condition data.use_case \"==\" \"limit_increase\")}}Votre augmentation de limite est prête{{else}}Votre offre est prête{{/if}}" } } }
 ```
 
-Chain more cases with `{{else if (condition data.use_case "==" "…")}}`. The same pattern works for push and Inbox titles, and a Design Studio save keeps a Handlebars title written through the API unchanged. Stored templates read `data.use_case`. Inline content reads the root, so there it's `(condition use_case "==" "limit_increase")`.
+Chain more cases with `{{else if (condition data.use_case "==" "…")}}`. The same pattern works for push and Inbox titles, and a Design Studio save keeps a Handlebars title written through the API unchanged (verified on email and push). In inline content the condition is `(condition use_case "==" "limit_increase")`.
 
 ### text
 
 Body text content with optional formatting.
 
 ```json
-{ "type": "text", "content": "Hi {{name}}, welcome to the platform.", "align": "left" }
+{ "type": "text", "content": "Hi {{data.name}}, welcome to the platform.", "align": "left" }
 ```
 
 | Property | Type | Required | Description |
@@ -112,7 +113,7 @@ Clickable button or link.
 {
   "type": "action",
   "content": "Reset Password",
-  "href": "https://example.com/reset?token={{token}}",
+  "href": "https://example.com/reset?token={{data.token}}",
   "style": "button",
   "align": "center",
   "background_color": "#1a73e8"
@@ -160,9 +161,9 @@ Channel-specific content branches. When present at the top level, **all** siblin
   "type": "channel",
   "channel": "email",
   "elements": [
-    { "type": "meta", "title": "Order #{{order_id}} Confirmed" },
+    { "type": "meta", "title": "Order #{{data.order_id}} Confirmed" },
     { "type": "text", "content": "Full order details with images and tracking.", "align": "left" },
-    { "type": "action", "content": "Track Order", "href": "{{tracking_url}}" }
+    { "type": "action", "content": "Track Order", "href": "{{data.tracking_url}}" }
   ]
 }
 ```
@@ -259,15 +260,15 @@ Multi-column layouts for email and other rich channels.
       "type": "column",
       "width": "40%",
       "elements": [
-        { "type": "image", "src": "{{product_image}}", "alt_text": "Product" }
+        { "type": "image", "src": "{{data.product_image}}", "alt_text": "Product" }
       ]
     },
     {
       "type": "column",
       "width": "60%",
       "elements": [
-        { "type": "text", "content": "**{{product_name}}**", "format": "markdown", "align": "left" },
-        { "type": "text", "content": "${{price}}", "align": "left" }
+        { "type": "text", "content": "**{{data.product_name}}**", "format": "markdown", "align": "left" },
+        { "type": "text", "content": "${{data.price}}", "align": "left" }
       ]
     }
   ]
@@ -323,7 +324,7 @@ Ordered and unordered lists with nesting support (up to 5 levels deep).
 
 ### html
 
-Raw HTML for formatting the other elements can't express. Renders in email only. Variables work (`{{order_id}}`), and so do Handlebars helpers such as `{{#each}}`. There is no `json` helper: `{{json x}}` fails the render with `Missing helper`. Put loops here or use `loop` on an element (see [Iteration](#iteration-loop)), never `{{#each}}` in a text element, which renders but can't be edited in the designer. The exception is an object, such as a journey batch's `batch.categories`, since `loop` only takes arrays. `$.item` is loop syntax for `loop`, not Handlebars.
+Raw HTML for formatting the other elements can't express. Renders in email only. Variables work (`{{data.order_id}}`), and so do Handlebars helpers such as `{{#each}}`. There is no `json` helper: `{{json x}}` fails the render with `Missing helper`. Put loops here or use `loop` on an element (see [Iteration](#iteration-loop)), never `{{#each}}` in a text element, which renders but can't be edited in the designer. The exception is an object, such as a journey batch's `batch.categories`, since `loop` only takes arrays. `$.item` is loop syntax for `loop`, not Handlebars.
 
 ```json
 {

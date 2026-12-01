@@ -167,7 +167,7 @@ courier journeys create \
 courier journeys:templates create \
   --template-id "$JOURNEY_ID" \
   --channel email \
-  --notification '{"name":"Welcome","tags":[],"brand":null,"subscription":null,"content":{"version":"2022-01-01","scope":"strict","elements":[{"type":"channel","channel":"email","elements":[{"type":"meta","title":"Welcome"},{"type":"text","content":"Hi {{data.first_name}}"}]}]}}'
+  --notification '{"name":"Welcome","tags":[],"brand":null,"subscription":null,"content":{"version":"2022-01-01","elements":[{"type":"channel","channel":"email","elements":[{"type":"meta","title":"Welcome"},{"type":"text","content":"Hi {{data.first_name}}"}]}]}}'
 
 # Publish each journey-scoped template first (or pass --state PUBLISHED on create).
 # Publishing the journey doesn't publish them.

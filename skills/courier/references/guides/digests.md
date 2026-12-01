@@ -26,8 +26,7 @@ and the categories. A journey feeds it.
 
 - Sending `{ "author_name": "..." }` when the category is `comments`. It delivers individually. Send `{ "comments": { "author_name": "..." } }`
 - Reading a field without the category key. Each item is one send's whole `data`, so the author is `comments.author_name` on the item
-- Writing the total without the root that matches the template's scope (see [What the template receives](#what-the-template-receives)). The wrong form renders an empty string
-- Writing `{{data.comments.author_name}}` in a journey template created over the API without `scope: "strict"`. It renders empty, so Instant recipients get blank emails
+- Writing the total or a field without `data.` (`{{comments.count}}`). Templates are `scope: "strict"`, so it renders an empty string and Instant recipients get blank emails (see [What the template receives](#what-the-template-receives))
 - Looping with `{{#each}}` in a text block. It renders, but the designer then shows broken variable chips. Use a `list` element with `loop`
 - Testing with Instant as the topic's default. Every new test user delivers immediately, and nothing is ever `DIGESTED`
 - Linking a digest template with no content for the channel. The release still sends, with subject `(no subject)` and an empty body
@@ -129,10 +128,9 @@ const template = await client.journeys.templates.create(journeyId, {
 });
 ```
 
-The Send node's template reads the event under the same scope rule as the digest template. Created
-over the API without `scope`, it reads `{{comments.author_name}}`, and `{{data.comments.author_name}}`
-renders empty with no error. Set `scope: "strict"` in `content` to write `data.` in both templates.
-Templates saved in the journey designer are already strict.
+The Send node's template reads the event the same way as the digest template:
+`{{data.comments.author_name}}`. Every template write stores `scope: "strict"`, so a bare
+`{{comments.author_name}}` renders empty ([templates.md](./templates.md#variables)).
 
 For an existing journey template, send the same `notification` to
 `client.journeys.templates.replace(notificationId, { templateId: journeyId, notification })`. Publish
@@ -206,12 +204,7 @@ Loop with a `list` element whose `loop` is the category's items. The loop path a
 }
 ```
 
-The total, outside the loop, depends on the template's scope:
-
-| Template | Total |
-|---|---|
-| Default scope, including templates created through the API | `{{comments.count}}` |
-| `scope: "strict"` (Design Studio always saves this) | `{{data.comments.count}}` |
+The total, outside the loop, is `{{data.comments.count}}`.
 
 With no categories, the key is `digest` and each item is the send's `data` unwrapped.
 
@@ -263,7 +256,7 @@ Topic**); the payload key doesn't match a category; no digest template is set.
 
 **Events are missing from a Send to Digest digest.** The run data matched no category.
 
-**The digest arrives with blank values.** The total uses the wrong root for the template's scope,
+**The digest arrives with blank values.** The total is missing its `data.` prefix,
 the item field skips the category key, or the sender wrapped events in their own `count` and
 `items`. Sends and releases use the **published** template, so publish template edits first.
 
