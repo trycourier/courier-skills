@@ -44,7 +44,11 @@ npx skills add trycourier/courier-skills
 /plugin install courier@courier-skills
 ```
 
-To pick up changes, run `claude plugin update courier@courier-skills` in your shell, or select **Update now** for the plugin on the **Installed** tab in `/plugin`. Auto-update is off by default for this marketplace. The plugin ships the [Courier docs MCP server](https://www.courier.com/docs/mcp) (`.mcp.json`), so the agent can look things up with no extra setup.
+Then turn on auto-update so new versions arrive on their own: run `/plugin`, open the **Marketplaces** tab, select `courier-skills`, and choose **Enable auto-update**. Claude Code leaves auto-update off for third-party marketplaces until you do. To update by hand instead, run `claude plugin update courier@courier-skills` in your shell.
+
+Admins can turn it on for everyone with `"autoUpdate": true` on the `courier-skills` entry in `extraKnownMarketplaces` in [managed settings](https://code.claude.com/docs/en/settings). If you add that key to your own `settings.json` instead, add it after `/plugin marketplace add`, which rewrites the entry without it.
+
+The plugin ships the [Courier docs MCP server](https://www.courier.com/docs/mcp) (`.mcp.json`), so the agent can look things up with no extra setup.
 
 **Manual clone** (any tool that reads a skills directory):
 
