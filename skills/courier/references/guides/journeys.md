@@ -464,8 +464,8 @@ A send node's `message` can do more than reference a template:
     "template": "<template-id>",
     "to": { "email_override": "billing@acme.com" },
     "context": { "tenant_id": "{{data.tenant_id}}" },
-    "delay": { "until": "{{send_at}}", "timezone": "America/New_York" },
-    "data": { "invoice_url": "{{invoice_url}}" }
+    "delay": { "until": "{{data.send_at}}", "timezone": "America/New_York" },
+    "data": { "invoice_url": "{{data.invoice_url}}" }
   }
 }
 ```
@@ -557,7 +557,7 @@ A/B testing is a field on the send node, **not** a separate node type. Put `expe
 A `delay` node's interval can come from the journey context instead of a hardcoded value. Pass a context reference in `duration` (an ISO 8601 duration like `PT2H`) or `until` (a timestamp):
 
 ```json
-{ "type": "delay", "mode": "duration", "duration": "{{follow_up_delay}}" }
+{ "type": "delay", "mode": "duration", "duration": "{{data.follow_up_delay}}" }
 ```
 
 ### Batch Node
