@@ -163,20 +163,17 @@ const device_ids = picks.map((d) => d.id); // 2 devices = 2 previews
 
 ## Preview HTML from another platform
 
-Device Preview doesn't need Courier to send the email. [Create a template](./templates.md#create-a-template) whose email channel holds the markup in `raw.html` and the subject in a `meta` element, then run a preview on its `id`. This is the shape the HTML editor saves, and Courier renders `raw.html` as written, so the doctype, `<head>`, styles, and Outlook conditional comments reach each client:
+Device Preview doesn't need Courier to send the email. [Create a template](./templates.md#create-a-template) whose email channel holds the markup in `raw.html` and the subject in a `meta` element, then run a preview on its `id`. Courier previews the HTML exactly as pasted, including the doctype, `<head>`, styles, and Outlook conditional comments:
 
 ```json
 { "type": "channel", "channel": "email",
-  "elements": [{ "type": "meta", "title": "Your order {{data.order_id}} has shipped" }],
+  "elements": [{ "type": "meta", "title": "Your order has shipped" }],
   "raw": {
-    "html": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body><table role=\"presentation\" width=\"600\"><tr><td>Hi {{profile.name}}, order {{data.order_id}} is on its way.</td></tr></table></body></html>",
-    "transformers": ["handlebars"]
+    "html": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body><table role=\"presentation\" width=\"600\"><tr><td>Your order is on its way.</td></tr></table></body></html>"
   } }
 ```
 
-- **Don't put a complete email in an `html` element.** It renders as one block inside the brand's layout, with its doctype, `<meta>` tags, and comments removed, Outlook conditionals included, so the screenshots show a different email.
-- **Put the subject in `meta`, not `raw.subject`.** `raw.subject` is used as written, without variables, and wins over `meta` when both are set.
-- **Another platform's merge tags don't fill.** With the Handlebars transformer, `{{first_name}}` renders empty (write `{{data.first_name}}`), and a Liquid filter such as `{{ first_name | default: "there" }}` fails the run with `RENDER_FAILED`. Leave `transformers` out to preview the tags as written.
+**Don't put a complete email in an `html` element.** It renders as one block inside the brand's layout, with its doctype, `<meta>` tags, and comments removed, Outlook conditionals included, so the screenshots show a different email.
 
 ## Errors
 
