@@ -15,7 +15,7 @@ Elemental is Courier's JSON-based templating language. It defines the `content` 
 - **Wrap stored template content in `channel` elements**, one per channel. Create rejects flat top-level elements with a `400`. `replace` and `putContent` still store them, but Design Studio can't open the result, so wrap on every write. Inline sends need no `channel` wrapper.
 - When `channel` elements appear at the top level, **every** top-level sibling must also be a `channel` element.
 - Control flow (`if`, `loop`, `ref`, `channels`) works on any element type. For a subject or title that changes with the data, put the condition inside the `meta` element's `title` (see [meta](#meta)).
-- Examples write variables as `{{data.field}}`, since templates are `scope: "strict"`. Inline `message.content` reads data at the root, so drop the prefix there ([templates.md](./templates.md#variables)).
+- Examples write variables as `{{data.field}}`, the way templates read send data. Inline `message.content` reads data at the root, so drop the prefix there ([templates.md](./templates.md#variables)).
 
 ### Common Mistakes
 - Nesting `channel` elements inside other `channel` elements (they must be top-level siblings).

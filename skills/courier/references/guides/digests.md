@@ -26,7 +26,7 @@ and the categories. A journey feeds it.
 
 - Sending `{ "author_name": "..." }` when the category is `comments`. It delivers individually. Send `{ "comments": { "author_name": "..." } }`
 - Reading a field without the category key. Each item is one send's whole `data`, so the author is `comments.author_name` on the item
-- Writing the total or a field without `data.` (`{{comments.count}}`). Templates are `scope: "strict"`, so it renders an empty string and Instant recipients get blank emails (see [What the template receives](#what-the-template-receives))
+- Writing the total or a field without `data.` (`{{comments.count}}`). It renders an empty string and Instant recipients get blank emails (see [What the template receives](#what-the-template-receives))
 - Looping with `{{#each}}` in a text block. It renders, but the designer then shows broken variable chips. Use a `list` element with `loop`
 - Testing with Instant as the topic's default. Every new test user delivers immediately, and nothing is ever `DIGESTED`
 - Linking a digest template with no content for the channel. The release still sends, with subject `(no subject)` and an empty body
@@ -129,8 +129,7 @@ const template = await client.journeys.templates.create(journeyId, {
 ```
 
 The Send node's template reads the event the same way as the digest template:
-`{{data.comments.author_name}}`. Every template write stores `scope: "strict"`, so a bare
-`{{comments.author_name}}` renders empty ([templates.md](./templates.md#variables)).
+`{{data.comments.author_name}}`. A bare `{{comments.author_name}}` renders empty ([templates.md](./templates.md#variables)).
 
 For an existing journey template, send the same `notification` to
 `client.journeys.templates.replace(notificationId, { templateId: journeyId, notification })`. Publish

@@ -66,7 +66,7 @@ To write a profile, `client.profiles.create(id, { profile })` deep-merges; `prof
 - Before a delete, archive or bulk send, name the environment the API key points to and confirm with the user that the data lives there
 - Only send to channels the user has asked for or that make sense for the use case. Don't blast every channel by default
 - For template sends, pass the Courier-generated `nt_...` ID or a template alias as `template`; treat IDs as opaque, workspace-specific values
-- Write every template variable with its root, `{{data.order_id}}`, `{{profile.email}}`. Templates are `scope: "strict"` (every write stores it), so a bare `{{order_id}}` renders empty. Inline `message.content` is the exception and reads data at the root ([templates.md](./references/guides/templates.md#variables))
+- Write every template variable with its root, `{{data.order_id}}`, `{{profile.email}}`. Templates read send data under `data.`, so a bare `{{order_id}}` renders empty. Inline `message.content` is the exception and reads data at the root ([templates.md](./references/guides/templates.md#variables))
 - Never put JSON or literal curly braces in inline `message.content`. Courier reads `{…}` in inline content as a variable, so a JSON string can render as `[Error]`. Put structured payloads in `message.data` as an object and keep `title` and `body` readable text, see the [before and after](./references/guides/templates.md#inline-vs-templated-sending)
 
 ## Debugging a Delivery Failure
