@@ -356,7 +356,7 @@ The `nodes` of the second `PUT`:
 Every condition path starts with one of these roots, on branch paths, node `conditions` and trigger `conditions` alike:
 
 - `data.`: the invocation `data`, plus anything a fetch or AI node merged in
-- `profile.`: the recipient's profile. There is no `user.` root, so write `profile.tier`, not `user.tier`
+- `profile.`: the recipient's profile. There is no `user.` root in conditions, so write `profile.tier`, not `user.tier` (an experiment's `bucketingKey` is the exception and takes `user.id`)
 - `tenant.`: the run's tenant. Only when the trigger sets `tenant_id` (a literal or a whole `{{data.x}}`), otherwise the save fails
 - `send_status.<nodeId>`: an earlier send's delivery status, with `was` or `was not` only
 
@@ -379,7 +379,7 @@ How you reference a context value depends on **where** you use it. Getting this 
 Notes:
 - `user_id` passed at the top level of an invoke is used for **recipient resolution** and is not guaranteed to be projected into `data`. In a fetch, use `{{recipient}}`. If a template needs it, declare `user_id` in the trigger schema and pass it inside `data` too.
 - A fetch variable with no value (missing, `null`, or `""`) in the URL, headers or query params fails the run with `Variable {{data.user_id}} has no value in this run`.
-- Fetch responses are merged into the context (per `merge_strategy`) and are then referenced like any other field: `data.field` in conditions, `{{data.field}}` in a later fetch, `{{field}}` in templates.
+- Fetch responses are merged into the context (per `merge_strategy`) and are then referenced like any other field: `data.field` in conditions, `{{data.field}}` in a later fetch and in templates.
 - There is **no `{{secrets.*}}` namespace.** Pass credentials via `data`/`profile` and interpolate them into the header string with `{{data.field}}` or `{{profile.field}}`, or store them in the provider/workspace settings.
 
 ---

@@ -78,7 +78,7 @@ For a scheduled summary built from data Courier doesn't hold, run your own job a
 
 ### Batch Data in Templates
 
-The template sees top-level `batch.count` (the true total) and `batch.items` (the events `retain` kept). Each item is that invoke's `data` object as is, with no wrapper, so `{{batch.items.[0].actor_name}}` reads `actor_name` from one event. The sending run's own `data` fields also sit at the top level. Courier's `condition` and `subtract` helpers do the comparison and the math:
+The template sees `batch.count` (the true total) and `batch.items` (the events `retain` kept). Each item is that invoke's `data` object as is, with no wrapper, so `{{batch.items.[0].actor_name}}` reads `actor_name` from one event. Courier's `condition` and `subtract` helpers do the comparison and the math:
 
 ```
 {{#if (condition batch.count ">" 1)}}

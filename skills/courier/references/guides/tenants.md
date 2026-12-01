@@ -8,7 +8,7 @@ What lives where on a tenant:
 |---|---|
 | Logo, colors, email chrome | `brand_id`, referencing a [brand](./brands.md) |
 | What's on/off for everyone at that company | `default_preferences`, plus per-topic overrides |
-| Plan, region, support address, account manager | `properties`, readable from template content |
+| Plan, region, support address, account manager | `properties`, read in templates as `{{tenant.properties.plan}}` |
 | Their own edited version of one of your templates | A [tenant-scoped template](#tenant-scoped-templates) |
 | Their Slack bot token or Teams Bot Framework credentials | `user_profile` |
 | Their position under a parent org | `parent_tenant_id` |
@@ -37,7 +37,7 @@ To segment delivery data by customer, filter the message log by tenant: `GET /me
 await client.tenants.update("acme-corp", {
   name: "Acme Corp",
   brand_id: "brand_acme",                 // optional, per-tenant branding (see brands.md)
-  properties: { plan: "enterprise" },     // arbitrary metadata, available in templates as context
+  properties: { plan: "enterprise" },     // arbitrary metadata, read in templates as {{tenant.properties.plan}}
   // default_preferences, parent_tenant_id, user_profile also accepted
 });
 ```

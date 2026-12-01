@@ -17,7 +17,7 @@ Examples assume an initialized `client`. Install and API key setup are in [quick
 - **It renders the latest draft by default.** Pass `template_version: "published"` for the live version, or a zero-padded published version such as `v002` (`v2` returns a `400`).
 - **Name the devices with exactly one of `device_set_id` or `device_ids`.**
 - **Look up Courier Recommended by name.** Every workspace has one, with a different `pvs_` id in each environment.
-- **Pass test values in `data`**: `data.profile` fills `{{profile.*}}`, `data.tenant` fills `{{tenant.*}}`, and other keys fill the template's own variables.
+- **Pass test values in `data`**: `data.profile` fills `{{profile.*}}`, `data.tenant` fills `{{tenant.*}}`, and other keys fill `{{data.*}}`.
 - **Send an `Idempotency-Key`: a new one per run, the same one when retrying a create.** A key reused within 25 hours returns the earlier run; a retry with a new key starts, and bills, a second run.
 - **Runs finish asynchronously**, in 10 to 120 seconds; Outlook clients usually report last. Read the run every 10 seconds for up to 5 minutes. It's done at `COMPLETED` or `FAILED`; each device settles on its own, and one failing device doesn't fail the run.
 - **Screenshot URLs are short-lived signed links**, re-signed on every read. Download the images when you read the run, and read it again for fresh links later.
@@ -168,7 +168,7 @@ Device Preview doesn't need Courier to send the email. [Create a template](./tem
 ```json
 { "type": "channel", "channel": "email", "elements": [
   { "type": "meta", "title": "Your order has shipped" },
-  { "type": "html", "content": "<table role=\"presentation\" width=\"600\"><tr><td>Hi {{profile.name}}, order {{order_id}} is on its way.</td></tr></table>" }
+  { "type": "html", "content": "<table role=\"presentation\" width=\"600\"><tr><td>Hi {{profile.name}}, order {{data.order_id}} is on its way.</td></tr></table>" }
 ] }
 ```
 

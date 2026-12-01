@@ -53,7 +53,7 @@ await client.send.message({
 
 **Ruby, Java, Go, PHP and C#** have official SDKs with the same resources; use them instead of hand-rolled HTTP. Ruby (`gem "trycourier"`): `Courier::Client.new`, then `.send_.message(message: {...})` on it, since `send` is reserved. Java (`com.courier:courier-java`): `CourierOkHttpClient.fromEnv()`, then `client.send().message(params)` with `SendMessageParams.builder()`. The rest: [SDK libraries](https://www.courier.com/docs/sdk-libraries/sdks-overview).
 
-Method names and the complete list of the 23 SDK namespaces: **[sdk-reference.md](./references/sdk-reference.md)**. If an operation isn't in that namespace list, it isn't in the SDK; use MCP, the CLI, or REST.
+Method names and the complete list of the 24 SDK namespaces: **[sdk-reference.md](./references/sdk-reference.md)**. If an operation isn't in that namespace list, it isn't in the SDK; use MCP, the CLI, or REST.
 
 To write a profile, `client.profiles.create(id, { profile })` deep-merges; `profiles.update` is JSON Patch and `profiles.replace` wipes every field you omit ([sdk-reference.md](./references/sdk-reference.md)).
 
@@ -140,7 +140,7 @@ When you need an API signature, SDK method, or feature not covered in these reso
 | MCP setup, API server to operate, docs server to look things up | [mcp.md](./references/guides/mcp.md) |
 | **Reporting to Courier**: a bug, confusing behavior, or a feature request, from your agent or by hand (Feedback API, `submit_feedback`) | [feedback.md](./references/guides/feedback.md) |
 | Email: overrides, attachments, bounces, delivery tracking (SendGrid and SES stay at `SENT` without their webhooks), SMTP setup traps | [email.md](./references/channels/email.md) |
-| SMS: 10DLC rule, STOP opt-outs mirrored into preferences | [sms.md](./references/channels/sms.md) |
+| SMS: 10DLC rule, mirroring STOP opt-outs into preferences yourself | [sms.md](./references/channels/sms.md) |
 | Push: tokens, reaching every device (`routing_method: "all"`), FCM, Expo, web push, overrides | [push.md](./references/channels/push.md) |
 | Sending **to** the in-app inbox: the built-in `courier` provider, content, actions, inbox+push, Elemental for inbox, `UNROUTABLE` triage | [inbox.md](./references/channels/inbox.md) |
 | **Rendering** the inbox in your app: JWT auth, React / Vue / Angular / Web Components / React Native / iOS / Android / Flutter, read state, real-time | [inbox/rendering.md](./references/inbox/rendering.md) |
