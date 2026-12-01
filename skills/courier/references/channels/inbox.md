@@ -133,7 +133,7 @@ The `{ title, body }` shorthand used in the examples above **only works for inli
       "elements": [
         { "type": "meta", "title": "Your report is ready" },
         { "type": "text", "content": "The August usage report finished generating.", "align": "left" },
-        { "type": "action", "content": "View report", "href": "{{report_url}}" }
+        { "type": "action", "content": "View report", "href": "{{data.report_url}}" }
       ]
     }
   ]

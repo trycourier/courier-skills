@@ -14,7 +14,7 @@ A journey is a JSON graph of nodes that Courier runs asynchronously when you inv
 - `POST /journeys/{id}/invoke` returns `202` with a `runId`; the run is asynchronous
 - Journey-scoped templates use Elemental `version` `"2022-01-01"`. Delay durations are ISO 8601 (`"PT30M"`, `"P1D"`)
 - Conditions are **string** tuples, `[path, operator, value]` or `[path, operator]`: a bare tuple for one condition (never `[[...]]`, which returns `400 nodes.N.paths.M.conditions: Invalid input`), an `{ "AND": [...] }` / `{ "OR": [...] }` object for several. Values are strings (`"true"`, `"50"`). Every path starts with `data.`, `profile.`, `tenant.` or `send_status.<nodeId>`, trigger conditions included, or create and replace return `400`. See [Conditions](#conditions)
-- Interpolation differs by context: templates use `{{data.field}}` under `scope: "strict"`, bare `{{field}}` in default scope (where `{{data.field}}` renders blank; journey templates created over the API are default scope); fetch URLs, headers, query params and bodies need a root on every variable (`{{data.field}}`, `{{profile.field}}`, `{{tenant.field}}`, or `{{recipient}}` for the user ID), and a bare `{{field}}` there is a `400`; conditions use `data.field`. See [Variable Interpolation](#variable-interpolation)
+- Interpolation differs by context: templates use `{{data.field}}` (a bare `{{field}}` renders blank); fetch URLs, headers, query params and bodies need a root on every variable (`{{data.field}}`, `{{profile.field}}`, `{{tenant.field}}`, or `{{recipient}}` for the user ID), and a bare `{{field}}` there is a `400`; conditions use `data.field`. See [Variable Interpolation](#variable-interpolation)
 - A send node's `to` override takes **exactly one** of `email_override`, `phone_number_override`, `user_id_override`, `slack`, or `ms_teams`. A Slack `access_token` must be a runtime reference (`{{data.slack_token}}`), never a literal token. See [Slack and Teams sends](#slack-and-teams-sends)
 - `message.context.tenant_id` on a send node delivers as one of your customers: a literal id or a whole-string mustache reference only. See [Send Node Options](#send-node-options)
 
@@ -160,10 +160,10 @@ curl -sS -X POST "https://api.courier.com/journeys/$JOURNEY_ID/templates" \
             "type": "channel",
             "channel": "email",
             "elements": [
-              { "type": "meta", "title": "Welcome to {{company_name}}, {{first_name}}!" },
-              { "type": "text", "content": "Hi {{first_name}}, thanks for signing up. We are excited to have you on board." },
+              { "type": "meta", "title": "Welcome to {{data.company_name}}, {{data.first_name}}!" },
+              { "type": "text", "content": "Hi {{data.first_name}}, thanks for signing up. We are excited to have you on board." },
               { "type": "text", "content": "Here are a few things to get you started:" },
-              { "type": "action", "content": "Go to your dashboard", "href": "{{dashboard_url}}" }
+              { "type": "action", "content": "Go to your dashboard", "href": "{{data.dashboard_url}}" }
             ]
           }
         ]
@@ -370,7 +370,7 @@ How you reference a context value depends on **where** you use it. Getting this 
 
 | Context | Syntax | Example |
 |---------|--------|---------|
-| Template content (Elemental), journey-scoped or workspace | `{{data.field}}` resolves only under `scope: "strict"` (Design Studio); in default scope (API-created with no `scope`, including journey templates) run data sits at the top level, `{{field}}`, and `{{data.field}}` renders blank. `{{profile.field}}` works in both. Read `content.scope` before editing, and check a test run's rendered output before shipping copy. Digest totals are the exception, see [digests.md](./digests.md) | `"Welcome, {{first_name}}!"` (default), `"Welcome, {{data.first_name}}!"` (strict) |
+| Template content (Elemental), journey-scoped or workspace | `{{data.field}}`, `{{profile.field}}`. A bare `{{field}}` renders blank ([templates.md](./templates.md#variables)). Check a test run's rendered output before shipping copy | `"Welcome, {{data.first_name}}!"` |
 | Fetch node `url`, query params, body | `{{data.field}}`, `{{profile.field}}`, `{{tenant.field}}`, or `{{recipient}}` (the user ID). A bare `{{field}}` is a `400` on create or replace | `"https://api.app.com/users/{{recipient}}/status"` |
 | Branch / trigger `conditions` | `data.field`, `profile.field`, `tenant.field` (string tuples) | `["data.completed", "is equal", "true"]` |
 | Fetch **header values** | A rooted variable inside a plain string | `{ "Authorization": "Bearer {{data.api_token}}" }` |
@@ -464,8 +464,8 @@ A send node's `message` can do more than reference a template:
     "template": "<template-id>",
     "to": { "email_override": "billing@acme.com" },
     "context": { "tenant_id": "{{data.tenant_id}}" },
-    "delay": { "until": "{{send_at}}", "timezone": "America/New_York" },
-    "data": { "invoice_url": "{{invoice_url}}" }
+    "delay": { "until": "{{data.send_at}}", "timezone": "America/New_York" },
+    "data": { "invoice_url": "{{data.invoice_url}}" }
   }
 }
 ```
@@ -557,7 +557,7 @@ A/B testing is a field on the send node, **not** a separate node type. Put `expe
 A `delay` node's interval can come from the journey context instead of a hardcoded value. Pass a context reference in `duration` (an ISO 8601 duration like `PT2H`) or `until` (a timestamp):
 
 ```json
-{ "type": "delay", "mode": "duration", "duration": "{{follow_up_delay}}" }
+{ "type": "delay", "mode": "duration", "duration": "{{data.follow_up_delay}}" }
 ```
 
 ### Batch Node
@@ -589,7 +589,7 @@ Run an LLM prompt and store a structured result (conforming to `output_schema`) 
 }
 ```
 
-- Read the result as `data.ai_result.intent` in conditions and `{{ai_result.intent}}` in templates. A second AI node overwrites `data.ai_result`, so use the first result before the run reaches the next one
+- Read the result as `data.ai_result.intent` in conditions and `{{data.ai_result.intent}}` in templates. A second AI node overwrites `data.ai_result`, so use the first result before the run reaches the next one
 - A failed AI node stops the run with `ERROR`, like a failed fetch. The step's `error.message` names the cause
 - AI nodes run in the US datacenter only. In the EU, create, replace and publish fail
 - `web_search` works only with the `claude-*` models and costs 2 extra credits per run
@@ -702,7 +702,7 @@ Build new multi-step flows as Journeys; existing Automations keep running, so th
 - **Send to a list.** A journey `send` node addresses the run's one recipient. To reach a list, invoke the journey once per member, or keep that step on a list send.
 - **Get Profile.** A journey loads the profile once at invoke (see [Run data is a snapshot](#run-data-is-a-snapshot)). To read fresher data mid-run, use a `fetch` node against your API or Courier's `GET /profiles/{user_id}`.
 
-Journeys interpolate with `{{...}}`, not the `${...}` form some Automations use; which root a template takes depends on its scope ([Variable Interpolation](#variable-interpolation)).
+Journeys interpolate with `{{...}}`, not the `${...}` form some Automations use; templates take `{{data.field}}` ([Variable Interpolation](#variable-interpolation)).
 
 ## Related
 

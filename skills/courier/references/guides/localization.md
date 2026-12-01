@@ -27,6 +27,7 @@ Examples assume an initialized `client`. Install and API key setup are in [quick
 - Storing `es-MX` on profiles when the template is translated as `es` (or `es-mx`). Make the two strings identical: change the profiles to the template's code, or write a locale under the profiles' exact code (`putLocale("es-MX", ...)`). To see which codes a live template has, read the published content (`retrieveContent` without `version`) and check the keys of `locales`
 - Writing translations and never publishing
 - Translating a subject with `content`. The subject is `title` on the `meta` element; `content` returns a `400` naming the field
+- Translating only the text of a conditional subject. Each locale's `title` carries its own `{{#if}}` branch ([elemental.md](./elemental.md#meta))
 - Uploading a `.po` file with the Node SDK's `translations.update` and no `Content-Type` header. It JSON-encodes the string, which stores a broken file (see [Workspace translation strings](#workspace-translation-strings))
 - Using `{{t}}` for recipients who have no locale. The send fails
 
@@ -36,10 +37,10 @@ Examples assume an initialized `client`. Install and API key setup are in [quick
 {
   "id": "elem_01kx4h2jdafq8bk9b0d2c6yv9p",
   "type": "text",
-  "content": "Order {{order_number}} is confirmed.",
+  "content": "Order {{data.order_number}} is confirmed.",
   "locales": {
-    "es": { "content": "El pedido {{order_number}} está confirmado." },
-    "fr": { "content": "La commande {{order_number}} est confirmée." }
+    "es": { "content": "El pedido {{data.order_number}} está confirmado." },
+    "fr": { "content": "La commande {{data.order_number}} est confirmée." }
   }
 }
 ```
@@ -85,7 +86,7 @@ Every element comes back with an `id` and a `checksum`, plus any `locales` alrea
       "id": "elem_01kx4h2jdafq8bk9b07z4mq2wd", "type": "channel", "channel": "email", "checksum": "0557…",
       "elements": [
         { "id": "elem_01kx4h2jdafq8bk9b0a8x3rt5n", "type": "meta", "title": "Order confirmed", "checksum": "ec7f…" },
-        { "id": "elem_01kx4h2jdafq8bk9b0d2c6yv9p", "type": "text", "content": "Order {{order_number}} is confirmed.", "checksum": "5114…" },
+        { "id": "elem_01kx4h2jdafq8bk9b0d2c6yv9p", "type": "text", "content": "Order {{data.order_number}} is confirmed.", "checksum": "5114…" },
         { "id": "elem_01kx4h2jdafq8bk9b0g5k7hs1e", "type": "action", "content": "View order", "href": "https://acme.com/orders", "checksum": "88d1…" }
       ]
     }
@@ -104,7 +105,7 @@ Walk every `elements` array and skip the `locales` maps. Take `title` from `meta
 ```json
 [
   { "id": "elem_01kx4h2jdafq8bk9b0a8x3rt5n", "field": "title", "text": "Order confirmed", "checksum": "ec7f…", "note": "Email subject" },
-  { "id": "elem_01kx4h2jdafq8bk9b0d2c6yv9p", "field": "content", "text": "Order {{order_number}} is confirmed.", "checksum": "5114…", "note": "Email body" },
+  { "id": "elem_01kx4h2jdafq8bk9b0d2c6yv9p", "field": "content", "text": "Order {{data.order_number}} is confirmed.", "checksum": "5114…", "note": "Email body" },
   { "id": "elem_01kx4h2jdafq8bk9b0g5k7hs1e", "field": "content", "text": "View order", "checksum": "88d1…", "note": "Button label" }
 ]
 ```
@@ -121,7 +122,7 @@ await client.notifications.putLocale("es", {
   id: "nt_01abc123",
   elements: [
     { id: "elem_01kx4h2jdafq8bk9b0a8x3rt5n", title: "Pedido confirmado" },
-    { id: "elem_01kx4h2jdafq8bk9b0d2c6yv9p", content: "El pedido {{order_number}} está confirmado." },
+    { id: "elem_01kx4h2jdafq8bk9b0d2c6yv9p", content: "El pedido {{data.order_number}} está confirmado." },
     { id: "elem_01kx4h2jdafq8bk9b0g5k7hs1e", content: "Ver pedido", href: "https://acme.com/es/orders" },
   ],
 });

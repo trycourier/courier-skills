@@ -14,7 +14,8 @@ Elemental is Courier's JSON-based templating language. It defines the `content` 
 - The shorthand `{ title, body }` (ElementalContentSugar) only works for **inline sends**. Never for template creation via the API.
 - **Wrap stored template content in `channel` elements**, one per channel. Create rejects flat top-level elements with a `400`. `replace` and `putContent` still store them, but Design Studio can't open the result, so wrap on every write. Inline sends need no `channel` wrapper.
 - When `channel` elements appear at the top level, **every** top-level sibling must also be a `channel` element.
-- Control flow (`if`, `loop`, `ref`, `channels`) works on any element type.
+- Control flow (`if`, `loop`, `ref`, `channels`) works on any element type. For a subject or title that changes with the data, put the condition inside the `meta` element's `title` (see [meta](#meta)).
+- Examples write variables as `{{data.field}}`, the way templates read send data. Inline `message.content` reads data at the root, so drop the prefix there ([templates.md](./templates.md#variables)).
 
 ### Common Mistakes
 - Nesting `channel` elements inside other `channel` elements (they must be top-level siblings).
@@ -51,19 +52,29 @@ All element types share these optional properties:
 Sets the notification title (email subject line, push notification title).
 
 ```json
-{ "type": "meta", "title": "Order #{{order_id}} Confirmed" }
+{ "type": "meta", "title": "Order #{{data.order_id}} Confirmed" }
 ```
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
 | `title` | `string` | No | Title displayed by channels that support it |
 
+**One `meta` per channel, with any condition inside `title`.** Each `channel` element holds one `meta`, and that's the subject or title Design Studio shows and keeps on save. For a subject that changes with the data, branch inside `title` with `condition`, and repeat the branch in each locale's `title`:
+
+```json
+{ "type": "meta",
+  "title": "{{#if (condition data.use_case \"==\" \"limit_increase\")}}Your limit increase is ready{{else}}Your offer is ready{{/if}}",
+  "locales": { "fr": { "title": "{{#if (condition data.use_case \"==\" \"limit_increase\")}}Votre augmentation de limite est prête{{else}}Votre offre est prête{{/if}}" } } }
+```
+
+Chain more cases with `{{else if (condition data.use_case "==" "…")}}`. The same pattern works for push and Inbox titles, and a Design Studio save keeps a Handlebars title written through the API unchanged (verified on email and push). In inline content the condition is `(condition use_case "==" "limit_increase")`.
+
 ### text
 
 Body text content with optional formatting.
 
 ```json
-{ "type": "text", "content": "Hi {{name}}, welcome to the platform.", "align": "left" }
+{ "type": "text", "content": "Hi {{data.name}}, welcome to the platform.", "align": "left" }
 ```
 
 | Property | Type | Required | Description |
@@ -102,7 +113,7 @@ Clickable button or link.
 {
   "type": "action",
   "content": "Reset Password",
-  "href": "https://example.com/reset?token={{token}}",
+  "href": "https://example.com/reset?token={{data.token}}",
   "style": "button",
   "align": "center",
   "background_color": "#1a73e8"
@@ -150,9 +161,9 @@ Channel-specific content branches. When present at the top level, **all** siblin
   "type": "channel",
   "channel": "email",
   "elements": [
-    { "type": "meta", "title": "Order #{{order_id}} Confirmed" },
+    { "type": "meta", "title": "Order #{{data.order_id}} Confirmed" },
     { "type": "text", "content": "Full order details with images and tracking.", "align": "left" },
-    { "type": "action", "content": "Track Order", "href": "{{tracking_url}}" }
+    { "type": "action", "content": "Track Order", "href": "{{data.tracking_url}}" }
   ]
 }
 ```
@@ -249,15 +260,15 @@ Multi-column layouts for email and other rich channels.
       "type": "column",
       "width": "40%",
       "elements": [
-        { "type": "image", "src": "{{product_image}}", "alt_text": "Product" }
+        { "type": "image", "src": "{{data.product_image}}", "alt_text": "Product" }
       ]
     },
     {
       "type": "column",
       "width": "60%",
       "elements": [
-        { "type": "text", "content": "**{{product_name}}**", "format": "markdown", "align": "left" },
-        { "type": "text", "content": "${{price}}", "align": "left" }
+        { "type": "text", "content": "**{{data.product_name}}**", "format": "markdown", "align": "left" },
+        { "type": "text", "content": "${{data.price}}", "align": "left" }
       ]
     }
   ]
@@ -313,7 +324,7 @@ Ordered and unordered lists with nesting support (up to 5 levels deep).
 
 ### html
 
-Raw HTML for formatting the other elements can't express. Renders in email only. Variables work (`{{order_id}}`), and so do Handlebars helpers such as `{{#each}}`. There is no `json` helper: `{{json x}}` fails the render with `Missing helper`. Put loops here or use `loop` on an element (see [Iteration](#iteration-loop)), never `{{#each}}` in a text element, which renders but can't be edited in the designer. The exception is an object, such as a journey batch's `batch.categories`, since `loop` only takes arrays. `$.item` is loop syntax for `loop`, not Handlebars.
+Raw HTML for formatting the other elements can't express. Renders in email only. Variables work (`{{data.order_id}}`), and so do Handlebars helpers such as `{{#each}}`. There is no `json` helper: `{{json x}}` fails the render with `Missing helper`. Put loops here or use `loop` on an element (see [Iteration](#iteration-loop)), never `{{#each}}` in a text element, which renders but can't be edited in the designer. The exception is an object, such as a journey batch's `batch.categories`, since `loop` only takes arrays. `$.item` is loop syntax for `loop`, not Handlebars.
 
 ```json
 {
@@ -352,6 +363,8 @@ The `if` expression is JavaScript, evaluated at render time against the message,
   "if": "data.tier === 'premium'"
 }
 ```
+
+Write the condition as plain JavaScript on `data.*`, in template and inline sends alike. `{{ }}` isn't evaluated inside `if`. A name that isn't defined there, such as a bare `tier` or `message.data.tier`, stops the send with a `js-block: … is not defined` render error, so guard nested paths: `data.order && data.order.items && data.order.items.length > 0`. For a conditional subject, see [meta](#meta).
 
 ### Iteration (`loop`)
 
