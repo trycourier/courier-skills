@@ -193,7 +193,7 @@ They don't override one another because they answer different questions. Routing
 
 **Elemental blocks or raw HTML.** For email, a channel element carries either `elements` (Elemental blocks) or `raw` (your own HTML or MJML). Both render and both show in Design Studio, but only Elemental blocks are editable there with the drag-and-drop editor. Raw HTML has to be edited as HTML. Default to Elemental blocks unless the design needs markup the block set cannot express, and treat `raw` as a deliberate choice to give up in-app editing.
 
-**Declare the Handlebars transformer on `raw.html`.** `{{variables}}` in `raw.html` resolve only when the channel's `raw` carries `"transformers": ["handlebars"]` (`["handlebars", "mjml"]` for MJML). A `meta` element still sets the subject:
+**Declare the Handlebars transformer on `raw.html`.** `{{variables}}` in `raw.html` resolve only when the channel's `raw` carries `"transformers": ["handlebars"]` (`["handlebars", "mjml"]` for MJML). A `meta` element still sets the subject. Leave `raw.subject` out when the subject has variables: it's used as written and wins over `meta`.
 
 ```json
 { "type": "channel", "channel": "email", "raw": { "html": "<p>Hi {{profile.first_name}}</p>", "transformers": ["handlebars"] } }
@@ -324,7 +324,7 @@ Ordered and unordered lists with nesting support (up to 5 levels deep).
 
 ### html
 
-Raw HTML for formatting the other elements can't express. Renders in email only. Variables work (`{{data.order_id}}`), and so do Handlebars helpers such as `{{#each}}`. There is no `json` helper: `{{json x}}` fails the render with `Missing helper`. Put loops here or use `loop` on an element (see [Iteration](#iteration-loop)), never `{{#each}}` in a text element, which renders but can't be edited in the designer. The exception is an object, such as a journey batch's `batch.categories`, since `loop` only takes arrays. `$.item` is loop syntax for `loop`, not Handlebars.
+Raw HTML for formatting the other elements can't express. Renders in email only, as one block inside the brand's layout: write a fragment, since a doctype, `<meta>` tags, and HTML comments (Outlook conditionals included) are removed. For a complete HTML email, use the channel's `raw.html` ([channel](#channel)). Variables work (`{{data.order_id}}`), and so do Handlebars helpers such as `{{#each}}`. There is no `json` helper: `{{json x}}` fails the render with `Missing helper`. Put loops here or use `loop` on an element (see [Iteration](#iteration-loop)), never `{{#each}}` in a text element, which renders but can't be edited in the designer. The exception is an object, such as a journey batch's `batch.categories`, since `loop` only takes arrays. `$.item` is loop syntax for `loop`, not Handlebars.
 
 ```json
 {
