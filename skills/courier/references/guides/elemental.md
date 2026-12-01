@@ -199,7 +199,7 @@ They don't override one another because they answer different questions. Routing
 { "type": "channel", "channel": "email", "raw": { "html": "<p>Hi {{profile.first_name}}</p>", "transformers": ["handlebars"] } }
 ```
 
-Leave `raw.subject` out when the subject has variables: it's used as written and wins over `meta`. The transformer runs Handlebars only: another platform's tags, such as a Liquid filter like `{{ name | default: "there" }}`, fail the render, so rewrite them as `{{data.x}}` or leave `transformers` out to keep them as written.
+Leave `raw.subject` out when the subject has variables: it's used as written and wins over `meta`.
 
 ### divider
 
