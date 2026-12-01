@@ -2,6 +2,8 @@
 
 Two separate features that share a settings page and nothing else.
 
+**Contents:** [Quick Reference](#quick-reference) · [Outbound Webhooks](#outbound-webhooks) · [Inbound Webhooks](#inbound-webhooks) · [Related](#related)
+
 | Direction | What it is | Configure at |
 |---|---|---|
 | **[Outbound](#outbound-webhooks)** | Courier `POST`s workspace events (message delivered, template published, audience changed) to *your* endpoint | Platform → Webhooks → Outbound Webhooks |
@@ -13,8 +15,6 @@ Neither is a send path. To *send* a notification over an HTTP callback, that's t
 *channel* on a template, which is a different thing again.
 
 <a id="outbound-webhooks"></a>
-
-**Contents:** [Quick Reference](#quick-reference) · [Outbound Webhooks](#outbound-webhooks) · [Inbound Webhooks](#inbound-webhooks) · [Related](#related)
 
 ## Quick Reference
 

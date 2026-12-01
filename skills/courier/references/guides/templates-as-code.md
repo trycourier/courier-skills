@@ -2,11 +2,11 @@
 
 Your repo is the source of truth for template content, and the Templates API supplies every step of the release loop:
 
+**Contents:** [Quick Reference](#quick-reference) · [1. Local files are the source of truth](#1-local-files-are-the-source-of-truth) · [2. Validate before pushing](#2-validate-before-pushing) · [3. Diff against the draft before pushing](#3-diff-against-the-draft-before-pushing) · [4. Push](#4-push) · [5. Publish deliberately](#5-publish-deliberately) · [6. Verify the release](#6-verify-the-release) · [7. Know your rollback](#7-know-your-rollback) · [Template aliases](#template-aliases) · [Promotion between workspaces](#promotion-between-workspaces) · [Related](#related)
+
 ```
 local files → validate → diff → push → publish → verify → (rollback if needed)
 ```
-
-**Contents:** [Quick Reference](#quick-reference) · [1. Local files are the source of truth](#1-local-files-are-the-source-of-truth) · [2. Validate before pushing](#2-validate-before-pushing) · [3. Diff against the draft before pushing](#3-diff-against-the-draft-before-pushing) · [4. Push](#4-push) · [5. Publish deliberately](#5-publish-deliberately) · [6. Verify the release](#6-verify-the-release) · [7. Know your rollback](#7-know-your-rollback) · [Template aliases](#template-aliases) · [Promotion between workspaces](#promotion-between-workspaces) · [Related](#related)
 
 ## Quick Reference
 
@@ -62,7 +62,7 @@ environment for dev → prod promotion:
 ## 2. Validate before pushing
 
 `PUT /notifications/{id}/content` validates Elemental deeply and names the offending key in
-its error message — which makes it an excellent pre-flight check. The request body nests the
+its error message, which makes it an excellent pre-flight check. The request body nests the
 content document under a `content` key, so wrap the file at request time. Probe against a
 scratch template in CI and validation failures diagnose themselves:
 
@@ -75,7 +75,7 @@ jq '{content: .}' order-shipped.json | \
 ```
 
 `--fail-with-body` makes curl exit non-zero on a validation error while still printing the
-error body (the part that names the offending key) — without it, a 400 exits 0 and a CI
+error body (the part that names the offending key). Without it, a 400 exits 0 and a CI
 step passes green on broken content.
 
 This probe doesn't check for channel blocks: only creating a template does. So also check
@@ -89,7 +89,7 @@ jq -e '[.elements[] | select(.type != "channel")] | length == 0' order-shipped.j
 
 ## 3. Diff against the draft before pushing
 
-A push overwrites the template's **draft** — which is also where Design Studio edits land.
+A push overwrites the template's **draft**, which is also where Design Studio edits land.
 So fetch the draft (`?version=draft`), run it through the same `$NORMALIZE` filter, and compare
 it to your local file before writing:
 
@@ -111,7 +111,7 @@ after each push re-apply the tool's translations with `putLocale`, then publish.
 Update content with `PUT .../content` (leaves name, tags, and routing untouched; writes to
 the draft); create new templates as drafts. See
 [Upload Content](./templates.md#upload-content-to-an-existing-template) and
-[Create a Template](./templates.md#create-a-template) — and note that
+[Create a Template](./templates.md#create-a-template), and note that
 `PUT /notifications/{id}` is a full replacement, so prefer `PUT .../content` for
 content-only changes.
 

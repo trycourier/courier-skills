@@ -85,7 +85,7 @@ and transient errors on its side:
 
 | Layer | Timeline |
 |---|---|
-| Message delivery | First 10 attempts exponential (5s to 15 min), then every 15 min, up to **24 hours** and ~104 attempts |
+| Message delivery | First 10 attempts exponential (5s to 15 min), then every 15 min, up to **24 hours** and ~104 attempts. The message as a whole times out after 72 hours by default |
 | Status tracking | Delivery/open/click tracking continues for up to **72 hours** |
 | Webhook delivery | Retried for about **24 hours** (see [webhooks.md](./webhooks.md#responding)) |
 

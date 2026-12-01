@@ -356,7 +356,7 @@ The `nodes` of the second `PUT`:
 Every condition path starts with one of these roots, on branch paths, node `conditions` and trigger `conditions` alike:
 
 - `data.`: the invocation `data`, plus anything a fetch or AI node merged in
-- `profile.`: the recipient's profile. There is no `user.` root, so write `profile.tier`, not `user.tier`
+- `profile.`: the recipient's profile. There is no `user.` root in conditions, so write `profile.tier`, not `user.tier` (an experiment's `bucketingKey` is the exception and takes `user.id`)
 - `tenant.`: the run's tenant. Only when the trigger sets `tenant_id` (a literal or a whole `{{data.x}}`), otherwise the save fails
 - `send_status.<nodeId>`: an earlier send's delivery status, with `was` or `was not` only
 
@@ -379,7 +379,7 @@ How you reference a context value depends on **where** you use it. Getting this 
 Notes:
 - `user_id` passed at the top level of an invoke is used for **recipient resolution** and is not guaranteed to be projected into `data`. In a fetch, use `{{recipient}}`. If a template needs it, declare `user_id` in the trigger schema and pass it inside `data` too.
 - A fetch variable with no value (missing, `null`, or `""`) in the URL, headers or query params fails the run with `Variable {{data.user_id}} has no value in this run`.
-- Fetch responses are merged into the context (per `merge_strategy`) and are then referenced like any other field: `data.field` in conditions, `{{data.field}}` in a later fetch, `{{field}}` in templates.
+- Fetch responses are merged into the context (per `merge_strategy`) and are then referenced like any other field: `data.field` in conditions, `{{data.field}}` in a later fetch and in templates.
 - There is **no `{{secrets.*}}` namespace.** Pass credentials via `data`/`profile` and interpolate them into the header string with `{{data.field}}` or `{{profile.field}}`, or store them in the provider/workspace settings.
 
 ---
@@ -470,7 +470,7 @@ A send node's `message` can do more than reference a template:
 }
 ```
 
-- `to`, override the resolved recipient. **Exactly one** of `email_override`, `phone_number_override`, `user_id_override`, `slack`, or `ms_teams` — never a combination. See [Slack and Teams sends](#slack-and-teams-sends) for the `slack`/`ms_teams` shapes.
+- `to`, override the resolved recipient. **Exactly one** of `email_override`, `phone_number_override`, `user_id_override`, `slack`, or `ms_teams`, never a combination. See [Slack and Teams sends](#slack-and-teams-sends) for the `slack`/`ms_teams` shapes.
 - `context.tenant_id`, deliver this send as one of your customers so the message uses that tenant's brand and settings. A literal id, or a whole-string mustache reference resolved per run (`{{data.tenant_id}}`, or `{{f1.body.tenant_id}}` from the fetch node with id `f1`), so one journey serves every tenant. Mid-string interpolation and `refs.`-prefixed values are `400`s; an unresolved reference sends **without** tenant context rather than failing the run. See [tenants.md](./tenants.md).
 - `delay`, schedule this individual send: `until` (required, ISO 8601 timestamp or context reference) plus optional `timezone`. (For pausing the whole run, use a `delay` node instead.)
 - `data`, extra merge data scoped to this send.
@@ -481,7 +481,7 @@ A send node can also carry `channel` **outside** `message`, such as `"channel": 
 
 Journeys can deliver to Slack and Microsoft Teams. The send node's `to` override addresses them directly, bypassing the recipient's stored profile:
 
-**Slack** (`to.slack`) — exactly one destination: `channel`, `user_id` (Slack user ID), or `email` (resolved via the workspace directory). For `channel`, use the channel ID (`C...`): the API accepts a name and passes it through to Slack, but names only resolve for channels the bot can see — a name that doesn't resolve fails at delivery with `channel_not_found`.
+**Slack** (`to.slack`) takes exactly one destination: `channel`, `user_id` (Slack user ID), or `email` (resolved via the workspace directory). For `channel`, use the channel ID (`C...`): the API accepts a name and passes it through to Slack, but names only resolve for channels the bot can see — a name that doesn't resolve fails at delivery with `channel_not_found`.
 
 ```json
 {
@@ -500,9 +500,9 @@ Journeys can deliver to Slack and Microsoft Teams. The send node's `to` override
 
 - `access_token` must be a whole-string **runtime reference** like `{{data.slack_token}}`. Literal `xoxb-...` values are rejected.
 - Omit `access_token` to use the token on the recipient's stored Slack profile. In a multi-tenant app, store one bot token per customer on the tenant's `user_profile`, send with `context.tenant_id`, and each run picks up the right workspace through the profile merge ([tenants.md](./tenants.md#hierarchy-and-merging)).
-- Unlike email/SMS/push, Slack has no journey user to fall back on for the destination — always set `channel`, `user_id`, or `email` on the node.
+- Unlike email/SMS/push, Slack has no journey user to fall back on for the destination, so always set `channel`, `user_id`, or `email` on the node.
 
-**Microsoft Teams** (`to.ms_teams`) — exactly one target: `channel_id` (Bot Framework channel ID), `channel_name` **with** `team_id`, `user_id`, or `email`.
+**Microsoft Teams** (`to.ms_teams`) takes exactly one target: `channel_id` (Bot Framework channel ID), `channel_name` **with** `team_id`, `user_id`, or `email`.
 
 ```json
 {
@@ -521,7 +521,7 @@ Journeys can deliver to Slack and Microsoft Teams. The send node's `to` override
 ```
 
 - `channel_name`, `user_id`, and `email` targets need at least one of `service_url` (the regional Bot Framework host) or `tenant_id` (the Microsoft/Azure AD tenant); supply both and they must agree.
-- `channel_id` publishes without either, but sends with neither have failed at delivery — provide `service_url` or `tenant_id` anyway.
+- `channel_id` publishes without either, but sends with neither have failed at delivery, so provide `service_url` or `tenant_id` anyway.
 - `ms_teams.tenant_id` is the **Microsoft** tenant, unrelated to `message.context.tenant_id`, which is your own Courier multi-tenant context.
 - `conversation_id` and `reply_to_activity_id` from the send API's Teams profile are **not** supported on journey send nodes.
 

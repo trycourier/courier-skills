@@ -7,8 +7,8 @@
 ### Rules
 - Aggregate similar notifications with a [batch node](../guides/batching.md) rather than app-side
 - Register every device's token on the user with its `provider_key` and `device.platform`, and re-register when the OS rotates it
-- **Courier Inbox is also a provider on the `push` channel**, tried after APNs and FCM. So `["push", "email"]` ends in the in-app Inbox instead of falling back to email, and a push to `routing_method: "all"` adds an Inbox copy. Route devices by provider key (`["apn", "firebase-fcm", "email"]`), or set `channels: { push: { providers: ["apn", "firebase-fcm"] } }`. Use the `inbox` channel for the in-app feed
-- A user with tokens on more than one provider (APNs and FCM) gets the push on only one of them, unless the send sets `channels: { push: { routing_method: "all", providers: ["apn", "firebase-fcm"] } }`
+- **Courier Inbox is also a provider on the `push` channel**, tried after FCM and APNs. So `["push", "email"]` ends in the in-app Inbox instead of falling back to email, and a push to `routing_method: "all"` adds an Inbox copy. Route devices by provider key (`["firebase-fcm", "apn", "email"]`), or set `channels: { push: { providers: ["firebase-fcm", "apn"] } }`. Use the `inbox` channel for the in-app feed
+- A user with tokens on more than one provider (FCM and APNs) gets the push on only one of them, unless the send sets `channels: { push: { routing_method: "all", providers: ["firebase-fcm", "apn"] } }`
 
 ### Templates
 
@@ -16,10 +16,10 @@
 ```typescript
 await client.users.tokens.addSingle("device-token-abc", {
   user_id: "user-123",
-  provider_key: "apn", // or "firebase-fcm"
+  provider_key: "firebase-fcm", // or "apn"
   device: {
     app_id: "com.acme.app",
-    platform: "ios" // or "android"
+    platform: "android" // or "ios"
   }
 });
 ```
@@ -35,7 +35,7 @@ await client.send.message({
     },
     routing: {
       method: "single",
-      channels: ["apn", "firebase-fcm"]
+      channels: ["firebase-fcm", "apn"]
     }
   }
 });
@@ -53,7 +53,7 @@ Web Push goes through the Firebase FCM provider. Register the browser's FCM toke
 
 ## Expo Push Notifications
 
-For React Native apps on [Expo](https://docs.expo.dev/push-notifications/overview/), register the Expo push token with `provider_key: "expo"` and `device.platform: "expo"`. The Expo integration (**Integrations → Expo**) needs no credentials: Expo delivers through APNs and FCM with your Expo project's credentials.
+For React Native apps on [Expo](https://docs.expo.dev/push-notifications/overview/), register the Expo push token with `provider_key: "expo"` and `device.platform: "expo"`. The Expo integration (**Integrations → Expo**) needs no credentials: Expo delivers through FCM and APNs with your Expo project's credentials.
 
 ## Courier Integration
 
@@ -129,14 +129,14 @@ await client.users.tokens.addSingle("xyz...", { user_id: "user-123", provider_ke
 await client.users.tokens.addSingle("123...", { user_id: "user-123", provider_key: "firebase-fcm" }); // Samsung
 
 // The push channel stops at the first provider that works, so without this
-// the iPhone (APNs) and the Android phones (FCM) don't all get it. Listing the
+// the Android phones (FCM) and the iPhone (APNs) don't all get it. Listing the
 // providers keeps Courier Inbox, also a push provider, out of the fan-out.
 await client.send.message({
   message: {
     to: { user_id: "user-123" },
     template: "nt_01kmrbvk2q5x9v1d4c7n8w6hj",
     routing: { method: "single", channels: ["push"] },
-    channels: { push: { routing_method: "all", providers: ["apn", "firebase-fcm"] } },
+    channels: { push: { routing_method: "all", providers: ["firebase-fcm", "apn"] } },
   },
 });
 ```
@@ -148,7 +148,7 @@ name which token failed. The token's own `status` is the reliable signal, so rea
 dead ones.
 
 ```typescript
-// Handle feedback from APNs/FCM about invalid tokens
+// Handle feedback from FCM/APNs about invalid tokens
 app.post('/webhooks/courier', async (req, res) => {
   const { type, data } = req.body;
 
@@ -174,7 +174,7 @@ Token `status` is one of `active`, `unknown`, `failed`, `revoked`, with a free-t
 
 | Issue | Cause | Solution |
 |-------|-------|----------|
-| APNs devices get it, FCM devices don't (or the reverse) | Push tries providers as `single` by default and stops at the first that delivers | See [Multi-Device Support](#multi-device-support) |
+| FCM devices get it, APNs devices don't (or the reverse) | Push tries providers as `single` by default and stops at the first that delivers | See [Multi-Device Support](#multi-device-support) |
 | OneSignal send fails for some users | No OneSignal ID on the profile, or the payload is over OneSignal's size cap. A `400` for a user whose other sends succeed points to their state in OneSignal at send time (no subscribed device for that ID), so check the user in OneSignal before the payload | Store `oneSignalExternalUserId` (or `oneSignalPlayerID`) on the profile and use data mapping (a Classic template setting; Design Studio ignores it). See [OneSignal](https://www.courier.com/docs/integrations/push/onesignal-push) |
 | AWS SNS shows up under SMS | One AWS SNS integration serves both SMS and push | Pick it as a provider on either channel. Its Topic ARN applies to push only |
 

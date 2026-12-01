@@ -84,7 +84,7 @@ Body text content with optional formatting.
 | `text_style` | `"text"` \| `"h1"` \| `"h2"` \| `"subtext"` | No | Heading level or subtext |
 | `format` | `"markdown"` | No | Enable markdown rendering (`**bold**`, `*italic*`, links) |
 
-**Styled text:** for color, bold, and other rich styling, `text` takes nested children via `elements` (instead of `content`), with the styling carried on the `string`/`link` children. This form works everywhere — inline sends and stored templates.
+**Styled text:** for color, bold, and other rich styling, `text` takes nested children via `elements` (instead of `content`), with the styling carried on the `string`/`link` children. This form works everywhere: inline sends and stored templates.
 
 ```json
 { "type": "text", "align": "left", "elements": [
@@ -103,7 +103,7 @@ Styling properties on `string`/`link` children:
 | `strikethrough` | `boolean` | Apply strikethrough |
 | `underline` | `boolean` | Apply underline |
 
-Inline sends via `POST /send` also tolerate these styling properties flat on the `text` element itself, but the Templates API accepts only the nested form — use the nested form everywhere.
+Inline sends via `POST /send` also tolerate these styling properties flat on the `text` element itself, but the Templates API accepts only the nested form, so use it everywhere.
 
 ### action
 

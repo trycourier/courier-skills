@@ -15,7 +15,7 @@ These are aggregates for one template. For one message's timeline, use [cli.md](
 - **Go coarser, don't split the range.** A granularity too fine for the window returns `400`. Switch `HOUR` to `DAY` rather than issuing several calls.
 - **There is no bucket-level total.** Sum the rows in a bucket yourself, and guard the division: a quiet bucket has `sent: 0`.
 - **A window past your plan's cap returns `402`, not a truncated series.** Check the cap before widening.
-- **Per-template only.** Workspace-wide means `client.notifications.list()` then one call per template, paced against the plan's requests-per-second.
+- **Per-template only.** Workspace-wide means `client.notifications.list()` then one call per template, kept under the plan's requests-per-second limit.
 - **US region only.**
 
 ### Common Mistakes
@@ -127,7 +127,7 @@ Every row carries `provider` and `channel`, so comparing channels for one templa
 | Business | 90 days | 2 |
 | Enterprise | No limit | 5 |
 
-Rate limits are per workspace, and every response carries `RateLimit-*` headers, so a backfill can pace itself instead of guessing.
+Rate limits are per workspace, and every response carries `RateLimit-*` headers, so a backfill can stay under the limit instead of guessing.
 
 Walking every template in a workspace means one call per template against that limit. Read the headers and back off rather than firing the whole list concurrently:
 
@@ -144,7 +144,7 @@ do {
       lookback: "P30D",
       granularity: "DAY",
     });
-    // handle metrics, then pace the next call on the plan's requests-per-second
+    // handle metrics, then space the next call to stay under the plan's requests-per-second limit
   }
 
   cursor = page.paging.more ? page.paging.cursor ?? undefined : undefined;

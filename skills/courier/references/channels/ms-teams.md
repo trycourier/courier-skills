@@ -9,7 +9,7 @@
 - Channel sends need the Teams app installed in that team. Uploading it covers personal chats only
 - Teams renders Adaptive Cards up to version 1.6. A card with `Action.Execute` needs version 1.5 or later
 - Graph permissions are needed only to address by `email` or `channel_name`: `ChannelSettings.Read.All`, `TeamSettings.Read.All`, `User.Read.All` (Application, admin consent). Sends by `user_id`, `channel_id` or `conversation_id` need none
-- Journey send nodes: address Teams via `to.ms_teams`; most targets need `service_url` and/or `tenant_id` — see [Teams in Journeys](#teams-in-journeys)
+- Journey send nodes: address Teams via `to.ms_teams`; most targets need `service_url` and/or `tenant_id`. See [Teams in Journeys](#teams-in-journeys)
 
 ### Templates
 
@@ -96,7 +96,7 @@ To reply under an earlier channel message, send `to.ms_teams` with `reply_to_act
 
 ## Teams in Journeys
 
-Journey send nodes deliver to Teams via the node's `to.ms_teams` override — exactly one target: `channel_id`, `channel_name` with `team_id`, `user_id`, or `email`. Most targets also need `service_url` and/or `tenant_id` (the **Microsoft** tenant, not your Courier tenant), and `conversation_id`/`reply_to_activity_id` are not supported on journey nodes. Full node shape, rules, examples, and template channel values: [journeys.md](../guides/journeys.md#slack-and-teams-sends).
+Journey send nodes deliver to Teams via the node's `to.ms_teams` override, with exactly one target: `channel_id`, `channel_name` with `team_id`, `user_id`, or `email`. Most targets also need `service_url` and/or `tenant_id` (the **Microsoft** tenant, not your Courier tenant), and `conversation_id`/`reply_to_activity_id` are not supported on journey nodes. Full node shape, rules, examples, and template channel values: [journeys.md](../guides/journeys.md#slack-and-teams-sends).
 
 ## Related
 

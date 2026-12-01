@@ -52,7 +52,7 @@ open the template's settings and choose a subscription topic. Through the API it
 curl -X POST https://api.courier.com/notifications \
   -H "Authorization: Bearer $COURIER_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"notification":{"name":"Order shipped","tags":[],"brand":null,"routing":null,
+  -d '{"notification":{"name":"Order shipped","tags":[],"brand":null,"routing":{"strategy_id":"rs_..."},
        "subscription":{"topic_id":"TOPIC_ID"},
        "content":{"version":"2022-01-01","elements":[]}}}'
 ```

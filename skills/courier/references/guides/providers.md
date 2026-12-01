@@ -7,7 +7,7 @@ Configure provider integrations (SendGrid, Twilio, APNS, Slack, etc.) over the `
 ## Quick Reference
 
 ### Rules
-- The `provider` field on create must be a **catalog key** (e.g. `"sendgrid"`, `"twilio"`, `"apn"`, `"firebase-fcm"`, `"slack"`). Fetch `/providers/catalog` for the canonical list. Do not guess
+- The `provider` field on create must be a **catalog key** (e.g. `"sendgrid"`, `"twilio"`, `"firebase-fcm"`, `"apn"`, `"slack"`). Fetch `/providers/catalog` for the canonical list. Do not guess
 - `settings` keys are **snake_case on the wire** (e.g. `api_key`, `from_address`, `ip_pool_name`). Each provider's required `settings` schema comes from `/providers/catalog`
 - `settings` holds **secrets**. Read them from environment variables; never hardcode in committed code
 - To change part of a config (one setting, the `title`, or the `alias`), use **`PATCH /providers/{id}`** (`client.providers.patch`). It takes JSON Patch (RFC 6902) operations in `patch`, such as `{ op: "replace", path: "/settings/api_key", value }`, and keeps every field they don't touch. See [Update part of a config](#update-part-of-a-config-patch)
