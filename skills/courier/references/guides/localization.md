@@ -27,6 +27,7 @@ Examples assume an initialized `client`. Install and API key setup are in [quick
 - Storing `es-MX` on profiles when the template is translated as `es` (or `es-mx`). Make the two strings identical: change the profiles to the template's code, or write a locale under the profiles' exact code (`putLocale("es-MX", ...)`). To see which codes a live template has, read the published content (`retrieveContent` without `version`) and check the keys of `locales`
 - Writing translations and never publishing
 - Translating a subject with `content`. The subject is `title` on the `meta` element; `content` returns a `400` naming the field
+- Translating only the text of a conditional subject. Each locale's `title` carries its own `{{#if}}` branch ([elemental.md](./elemental.md#meta))
 - Uploading a `.po` file with the Node SDK's `translations.update` and no `Content-Type` header. It JSON-encodes the string, which stores a broken file (see [Workspace translation strings](#workspace-translation-strings))
 - Using `{{t}}` for recipients who have no locale. The send fails
 

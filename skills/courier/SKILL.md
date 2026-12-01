@@ -66,7 +66,7 @@ To write a profile, `client.profiles.create(id, { profile })` deep-merges; `prof
 - Before a delete, archive or bulk send, name the environment the API key points to and confirm with the user that the data lives there
 - Only send to channels the user has asked for or that make sense for the use case. Don't blast every channel by default
 - For template sends, pass the Courier-generated `nt_...` ID or a template alias as `template`; treat IDs as opaque, workspace-specific values
-- Variables follow the template's scope: `{{data.order_id}}` under `scope: "strict"` (Design Studio), bare `{{order_id}}` in default scope (API-created without `scope`) and inline sends. The wrong form renders empty. Create templates with `scope: "strict"` ([templates.md](./references/guides/templates.md#variables))
+- Variables follow the template's scope: `{{data.order_id}}` in workspace templates, which are `scope: "strict"` whether built in Design Studio or created through the API without `scope`, bare `{{order_id}}` in default scope and inline sends. The wrong form renders empty. Create templates with `scope: "strict"` ([templates.md](./references/guides/templates.md#variables))
 - Never put JSON or literal curly braces in inline `message.content`. Courier reads `{…}` in inline content as a variable, so a JSON string can render as `[Error]`. Put structured payloads in `message.data` as an object and keep `title` and `body` readable text, see the [before and after](./references/guides/templates.md#inline-vs-templated-sending)
 
 ## Debugging a Delivery Failure
@@ -128,7 +128,7 @@ When you need an API signature, SDK method, or feature not covered in these reso
 | Template CRUD, editing a template in place, publishing, versioning, rollback, verify rendered output | [templates.md](./references/guides/templates.md) |
 | **Templates as code**: manage templates from a repo, CI/CD, sync/drift detection, template aliases, promote between workspaces | [templates-as-code.md](./references/guides/templates-as-code.md) |
 | **Delivery metrics for a template**: sent/delivered/opened/clicked as a time series, dashboards, alerting on delivery rate | [metrics.md](./references/guides/metrics.md) |
-| Elemental content format, elements, control flow | [elemental.md](./references/guides/elemental.md) |
+| Elemental content format, elements, control flow, a subject that changes with the data | [elemental.md](./references/guides/elemental.md) |
 | **Translating a template**: add languages, sync with a translation tool (export strings, `putLocale`), how the recipient's locale is picked, Design Studio AI Translation, `.po` strings for `{{t}}` | [localization.md](./references/guides/localization.md) |
 | **See an email on real clients before sending**: Outlook, Gmail, Apple Mail, mobile, dark mode screenshots (Device Preview), an agent review loop | [device-preview.md](./references/guides/device-preview.md) |
 | Routing strategies (`rs_...`, provider priority) | [routing-strategies.md](./references/guides/routing-strategies.md) |

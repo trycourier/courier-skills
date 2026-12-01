@@ -14,7 +14,7 @@ Elemental is Courier's JSON-based templating language. It defines the `content` 
 - The shorthand `{ title, body }` (ElementalContentSugar) only works for **inline sends**. Never for template creation via the API.
 - **Wrap stored template content in `channel` elements**, one per channel. Create rejects flat top-level elements with a `400`. `replace` and `putContent` still store them, but Design Studio can't open the result, so wrap on every write. Inline sends need no `channel` wrapper.
 - When `channel` elements appear at the top level, **every** top-level sibling must also be a `channel` element.
-- Control flow (`if`, `loop`, `ref`, `channels`) works on any element type.
+- Control flow (`if`, `loop`, `ref`, `channels`) works on any element type. For a subject or title that changes with the data, put the condition inside the `meta` element's `title` (see [meta](#meta)).
 
 ### Common Mistakes
 - Nesting `channel` elements inside other `channel` elements (they must be top-level siblings).
@@ -51,12 +51,22 @@ All element types share these optional properties:
 Sets the notification title (email subject line, push notification title).
 
 ```json
-{ "type": "meta", "title": "Order #{{order_id}} Confirmed" }
+{ "type": "meta", "title": "Order #{{data.order_id}} Confirmed" }
 ```
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
 | `title` | `string` | No | Title displayed by channels that support it |
+
+**One `meta` per channel, with any condition inside `title`.** Each `channel` element holds one `meta`, and that's the subject or title Design Studio shows and keeps on save. For a subject that changes with the data, branch inside `title` with `condition`, and repeat the branch in each locale's `title`:
+
+```json
+{ "type": "meta",
+  "title": "{{#if (condition data.use_case \"==\" \"limit_increase\")}}Your limit increase is ready{{else}}Your offer is ready{{/if}}",
+  "locales": { "fr": { "title": "{{#if (condition data.use_case \"==\" \"limit_increase\")}}Votre augmentation de limite est prête{{else}}Votre offre est prête{{/if}}" } } }
+```
+
+Chain more cases with `{{else if (condition data.use_case "==" "…")}}`. The same pattern works for push and Inbox titles, and a Design Studio save keeps a Handlebars title written through the API unchanged. Stored templates read `data.use_case`. Inline content reads the root, so there it's `(condition use_case "==" "limit_increase")`.
 
 ### text
 
@@ -352,6 +362,8 @@ The `if` expression is JavaScript, evaluated at render time against the message,
   "if": "data.tier === 'premium'"
 }
 ```
+
+Write the condition as plain JavaScript on `data.*`, in template and inline sends alike. `{{ }}` isn't evaluated inside `if`. A name that isn't defined there, such as a bare `tier` or `message.data.tier`, stops the send with a `js-block: … is not defined` render error, so guard nested paths: `data.order && data.order.items && data.order.items.length > 0`. For a conditional subject, see [meta](#meta).
 
 ### Iteration (`loop`)
 

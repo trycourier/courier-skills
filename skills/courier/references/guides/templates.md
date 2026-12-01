@@ -93,7 +93,7 @@ Hi {{profile.first_name}}, your order {{data.order_id}} shipped to {{profile.ema
 | `brand` | The brand applied to the send | `{{brand.colors.primary}}` |
 | `$.item` | The current item inside a List block loop | `{{$.item.sku}}` |
 
-- **Design Studio templates are `scope: "strict"`.** A bare `{{order_id}}` resolves to nothing, and a bare helper name (`{{path}}`) calls the helper. Default scope (API-created without `scope`, older designer, inline sends) spreads `data` onto the root: bare names work, `{{data.order_id}}` renders empty.
+- **Workspace templates are `scope: "strict"`**, whether built in Design Studio or created through the API without `scope`. A bare `{{order_id}}` resolves to nothing, and a bare helper name (`{{path}}`) calls the helper. Default scope (older-designer templates, inline sends) spreads `data` onto the root: bare names work, `{{data.order_id}}` renders empty.
 - **Read the tenant through `{{tenant.id}}`.** `{{context.tenant_id}}` resolves to an empty string.
 - **Profile values aren't copied into `data`.** If the email is on the profile, write `{{profile.email}}`; `{{data.email}}` only works when you send it in `data`.
 - **A missing variable doesn't fail the send.** A missing double-brace variable (`{{data.coupon}}`) renders as an empty string; supply a fallback with `{{default data.value "fallback"}}`. A missing single-brace variable (`{order.total}`, the older designer's syntax) stays in the output as literal text.
