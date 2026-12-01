@@ -173,6 +173,8 @@ Device Preview doesn't need Courier to send the email. [Create a template](./tem
   } }
 ```
 
+To fill test values instead, add `"transformers": ["handlebars"]` to `raw` and write variables as `{{data.x}}` or `{{profile.x}}`.
+
 **Don't put a complete email in an `html` element.** It renders as one block inside the brand's layout, with its doctype, `<meta>` tags, and comments removed, Outlook conditionals included, so the screenshots show a different email.
 
 ## Errors
