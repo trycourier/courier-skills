@@ -99,7 +99,7 @@ The template reads `{{data.batch.count}}` (the true total) and `data.batch.items
 
 `sort_key` names a field of each event's `data`, written `"data.priority"` or `"{{data.priority}}"`, and numbers sort as numbers.
 
-**With a `category_key`** such as `"{{data.event_type}}"`, the groups sit under `data.batch.categories`, keyed by each value, each with its own `count` and `items`. `batch.count` and `batch.items` still cover the whole batch. A category with no events is absent, so guard each one:
+**With a `category_key`** such as `"{{data.event_type}}"`, the groups sit under `data.batch.categories`, keyed by each value, each with its own `count` and `items`. `data.batch.count` and `data.batch.items` still cover the whole batch. A category with no events is absent, so guard each one:
 
 ```
 {{#if data.batch.categories.like}}{{data.batch.categories.like.count}} likes{{/if}}
@@ -130,6 +130,8 @@ Categories don't split the send: the batch releases once. To cover several posts
 ```
 
 For a separate notification per post ("3 people liked *this* post"), the batch node can't do it, since every batch is per user. Aggregate per post in your own backend, see [App-side aggregation](#app-side-aggregation-only-when-the-nodes-dont-fit).
+
+The template editor may warn that `data.batch` paths aren't available variables. They render; check with a test run.
 
 ## Related
 
