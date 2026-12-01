@@ -2,6 +2,8 @@
 
 A tenant is one of your customer organizations: the company, account, or workspace a group of your users belongs to. Attach users to it and store that customer's settings on it; one template then renders per tenant when a send carries its `tenant_id`.
 
+**Contents:** [Quick Reference](#quick-reference) · [Create or replace a tenant](#create-or-replace-a-tenant) · [Associate users, then send](#associate-users-then-send) · [Per-tenant preference overrides](#per-tenant-preference-overrides) · [Tenant-scoped templates](#tenant-scoped-templates)
+
 What lives where on a tenant:
 
 | What you store | Field |
@@ -16,8 +18,6 @@ What lives where on a tenant:
 A tenant is not a recipient group (use a list or audience) and not a permissions system. A user can belong to many tenants, with independent preferences, branding, and Inbox feeds in each: the user decides who receives, the tenant decides which context builds the message.
 
 To segment delivery data by customer, filter the message log by tenant: `GET /messages?tenant_id=acme-corp`. Each message records the tenant as `accountId`; `providers[].reference` doesn't.
-
-**Contents:** [Quick Reference](#quick-reference) · [Create or replace a tenant](#create-or-replace-a-tenant) · [Associate users, then send](#associate-users-then-send) · [Per-tenant preference overrides](#per-tenant-preference-overrides) · [Tenant-scoped templates](#tenant-scoped-templates)
 
 ## Quick Reference
 
@@ -65,8 +65,8 @@ there, and every send carrying that
 ```
 
 This is also how one [journey](./journeys.md) serves every customer: a send node carries
-`message.context.tenant_id` and its Slack/Teams sends pick up that tenant's stored credentials —
-see [Slack and Teams sends](./journeys.md#slack-and-teams-sends) for the reference forms and rules.
+`message.context.tenant_id` and its Slack/Teams sends pick up that tenant's stored credentials.
+See [Slack and Teams sends](./journeys.md#slack-and-teams-sends) for the reference forms and rules.
 
 ### Auto-infer and other send gotchas
 

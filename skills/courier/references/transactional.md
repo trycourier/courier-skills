@@ -79,7 +79,7 @@ await client.send.message({
       occurred_at: new Date().toISOString(),
       not_me_url: `https://app.example.com/security/report?t=${reportToken}`,
     },
-    routing: { method: "all", channels: ["email", "apn", "firebase-fcm", "sms"] },
+    routing: { method: "all", channels: ["email", "firebase-fcm", "apn", "sms"] },
   },
 }, {
   headers: { "Idempotency-Key": `sec-${userId}-${eventId}` },

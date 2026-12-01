@@ -9,7 +9,7 @@
 - Required bot scopes: `chat:write`, `im:write`, `users:read`, `users:read.email`. Add `chat:write.public` to post in channels the bot hasn't joined
 - Use Channel ID (starts with `C`), not channel name
 - Slack overrides go in `providers.slack.override.body`, which Courier passes to `chat.postMessage`. `message.channels` keys are channel ids such as `direct_message`, not `slack`
-- Journey send nodes: `access_token` must be a runtime reference, never a literal token — see [Slack in Journeys](#slack-in-journeys)
+- Journey send nodes: `access_token` must be a runtime reference, never a literal token. See [Slack in Journeys](#slack-in-journeys)
 
 ### Common Mistakes
 - Exceeding Slack's rate limits (about 1 message per second per channel). Set a [send rate limit](../guides/providers.md#send-rate-limits) on the Slack provider config and Courier queues the excess. It covers the whole config, not one channel
@@ -130,7 +130,7 @@ A delay can run up to 31 days. See [scheduling.md](../guides/scheduling.md#times
 
 ## Slack in Journeys
 
-Journey send nodes deliver to Slack via the node's `to.slack` override — exactly one destination (`channel` ID, `user_id`, or `email`) plus an optional `access_token`. Two rules differ from the Send API: the token must be a **runtime reference** like `{{data.slack_token}}` (a literal `xoxb-...` is rejected; omit it to use the stored profile or tenant token), and the destination never falls back to the journey's user — always set it on the node. Full node shape, examples, and template channel values: [journeys.md](../guides/journeys.md#slack-and-teams-sends).
+Journey send nodes deliver to Slack via the node's `to.slack` override, with exactly one destination (`channel` ID, `user_id`, or `email`) plus an optional `access_token`. Two rules differ from the Send API: the token must be a **runtime reference** like `{{data.slack_token}}` (a literal `xoxb-...` is rejected; omit it to use the stored profile or tenant token), and the destination never falls back to the journey's user — always set it on the node. Full node shape, examples, and template channel values: [journeys.md](../guides/journeys.md#slack-and-teams-sends).
 
 ## Related
 

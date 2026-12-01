@@ -116,7 +116,7 @@ await client.routingStrategies.create({
   },
   channels: {
     email: { providers: ["sendgrid"] },
-    push: { providers: ["apn", "firebase-fcm"] },
+    push: { providers: ["firebase-fcm", "apn"] },
     sms: { providers: ["twilio"] },
     inbox: { providers: ["courier"] }
   }
