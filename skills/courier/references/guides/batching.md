@@ -7,13 +7,13 @@
 ### Rules
 - **Let Courier aggregate.** Use the journey `batch` node for event rollups. For summaries on a schedule the recipient picks (daily, weekly), use a topic digest, see [digests.md](./digests.md). Don't queue and aggregate in your own backend unless neither can express the logic
 - The `batch` node releases on a quiet `wait_period` (`PT1M` to `P1D`), a `max_wait_period` ceiling (from `wait_period` up to `P7D`), or `max_items`, whichever comes first
-- **`category_key` groups events inside one batch. It doesn't split them.** Write it as one whole reference, `"{{data.event_type}}"`. The batch still releases once, with the groups under `batch.categories.<value>`. See [Batch Data in Templates](#batch-data-in-templates)
+- **`category_key` groups events inside one batch. It doesn't split them.** Write it as one whole reference, `"{{data.event_type}}"`. The batch still releases once, with the groups under `data.batch.categories.<value>`. See [Batch Data in Templates](#batch-data-in-templates)
 
 ### Common Mistakes
 - Setting `max_wait_period` below `wait_period` or above `P7D`, or `wait_period` above `P1D`. Each returns a `400`, such as `max_wait_period must be at most 7 days`
 - Setting `wait_period` below `PT1M`, which returns `400 wait_period must be at least 1 minute`
 - Writing `category_key` as a plain path (`"target_id"` or `"data.target_id"`). It returns `400 category_key must be a reference like "{{data.category}}"`
-- Writing a list `loop` path without the `data.` root (`batch.items`). The send fails with `js-block: batch is not defined`
+- Writing a `batch` path without the `data.` root. A list `loop` on `batch.items` fails the send with `js-block: batch is not defined`, and a variable like `{{batch.count}}` renders empty
 - Using `{{json x}}` in the template. There is no `json` helper, so the render fails with "Missing helper"
 
 ---
@@ -78,13 +78,13 @@ For a scheduled summary built from data Courier doesn't hold, run your own job a
 
 ### Batch Data in Templates
 
-The template sees `batch.count` (the true total) and `batch.items` (the events `retain` kept). Each item is that invoke's `data` object as is, with no wrapper, so `{{batch.items.[0].actor_name}}` reads `actor_name` from one event. Courier's `condition` and `subtract` helpers do the comparison and the math:
+The template reads `{{data.batch.count}}` (the true total) and `data.batch.items` (the events `retain` kept). Each item is that invoke's `data` object as is, with no wrapper, so `{{data.batch.items.[0].actor_name}}` reads `actor_name` from one event. Courier's `condition` and `subtract` helpers do the comparison and the math:
 
 ```
-{{#if (condition batch.count ">" 1)}}
-  {{batch.items.[0].actor_name}} and {{subtract batch.count 1}} others liked your post
+{{#if (condition data.batch.count ">" 1)}}
+  {{data.batch.items.[0].actor_name}} and {{subtract data.batch.count 1}} others liked your post
 {{else}}
-  {{batch.items.[0].actor_name}} liked your post
+  {{data.batch.items.[0].actor_name}} liked your post
 {{/if}}
 ```
 
@@ -99,11 +99,11 @@ The template sees `batch.count` (the true total) and `batch.items` (the events `
 
 `sort_key` names a field of each event's `data`, written `"data.priority"` or `"{{data.priority}}"`, and numbers sort as numbers.
 
-**With a `category_key`** such as `"{{data.event_type}}"`, the groups sit under `batch.categories`, keyed by each value, each with its own `count` and `items`. `batch.count` and `batch.items` still cover the whole batch. A category with no events is absent, so guard each one:
+**With a `category_key`** such as `"{{data.event_type}}"`, the groups sit under `data.batch.categories`, keyed by each value, each with its own `count` and `items`. `data.batch.count` and `data.batch.items` still cover the whole batch. A category with no events is absent, so guard each one:
 
 ```
-{{#if batch.categories.like}}{{batch.categories.like.count}} likes{{/if}}
-{{#if batch.categories.comment}}{{batch.categories.comment.count}} comments{{/if}}
+{{#if data.batch.categories.like}}{{data.batch.categories.like.count}} likes{{/if}}
+{{#if data.batch.categories.comment}}{{data.batch.categories.comment.count}} comments{{/if}}
 ```
 
 A category's `count` is its true total, but its `items` only holds the events `retain` kept for the whole batch, so it can be shorter than `count`, or empty. An event with no value at the key counts in the totals but in no category, and `categories` is left out when no event had a value.
@@ -123,15 +123,15 @@ To list items, use a `list` element whose `loop` starts at `data.` (`data.batch.
 }
 ```
 
-Categories don't split the send: the batch releases once. To cover several posts in one message, key the categories by something readable, such as `"{{data.post_title}}"`, since the key is what the recipient sees. Keys can hold spaces and dots; read one with brackets, `{{batch.categories.[Launch notes].count}}`. `loop` can't iterate `batch.categories`, because it's an object, not an array (the send fails with `A loop expression must evaluate to an array`). List every category with `{{#each}}` instead: in an `html` element for email, or in a text element for other channels, which renders but can't be edited in the designer:
+Categories don't split the send: the batch releases once. To cover several posts in one message, key the categories by something readable, such as `"{{data.post_title}}"`, since the key is what the recipient sees. Keys can hold spaces and dots; read one with brackets, `{{data.batch.categories.[Launch notes].count}}`. `loop` can't iterate `data.batch.categories`, because it's an object, not an array (the send fails with `A loop expression must evaluate to an array`). List every category with `{{#each}}` instead: in an `html` element for email, or in a text element for other channels, which renders but can't be edited in the designer:
 
 ```
-{{#each batch.categories}}{{@key}}: {{count}} new{{/each}}
+{{#each data.batch.categories}}{{@key}}: {{count}} new{{/each}}
 ```
 
 For a separate notification per post ("3 people liked *this* post"), the batch node can't do it, since every batch is per user. Aggregate per post in your own backend, see [App-side aggregation](#app-side-aggregation-only-when-the-nodes-dont-fit).
 
-The template editor may flag `{{batch.count}}` and other `batch` paths as unknown variables. They render; check with a test run.
+The template editor may warn that `data.batch` paths aren't available variables. They render; check with a test run.
 
 ## Related
 
