@@ -21,7 +21,7 @@ Examples assume an initialized `client`. Install and API key setup are in [quick
 - **Send an `Idempotency-Key`: a new one per run, the same one when retrying a create.** A key reused within 25 hours returns the earlier run; a retry with a new key starts, and bills, a second run.
 - **Runs finish asynchronously**, in 10 to 120 seconds; Outlook clients usually report last. Read the run every 10 seconds for up to 5 minutes. It's done at `COMPLETED` or `FAILED`; each device settles on its own, and one failing device doesn't fail the run.
 - **Screenshot URLs are short-lived signed links**, re-signed on every read. Download the images when you read the run, and read it again for fresh links later.
-- Runs can't be cancelled or deleted. History is kept for a year: `client.notifications.previews.runs.list(templateId)` (MCP: `list_preview_runs`) and the editor's **Preview history**.
+- Runs can't be cancelled or deleted. Past runs are in `client.notifications.previews.runs.list(templateId)` (MCP: `list_preview_runs`) and the editor's **Preview history**. Screenshots are kept only as long as the plan keeps message logs, so download any you need to keep.
 
 ### Common Mistakes
 
@@ -139,12 +139,12 @@ Pass `locale` to render a translation. Use the key exactly as the template store
 | Field | Values |
 |---|---|
 | `category` | `desktop`, `mobile`, `webmail` |
-| `app` | Mobile: the app (`apple_mail`, `gmail`, `outlook`). Desktop: the app with its version (`apple_mail_16`, `outlook_2016` … `outlook_2024`, `outlook_microsoft_365`, `outlook_office_365`). Webmail: the service (`gmail_com`, `outlook_com`, `yahoo_com`, `aol_com`, and more) |
+| `app` | Mobile: the app (`apple_mail`, `gmail`, `outlook`). Desktop: the app with its version (`apple_mail_16`, `outlook_2016` … `outlook_2024`, `outlook_for_windows`, `outlook_microsoft_365`, `outlook_office_365`). Webmail: the service (`gmail_com`, `outlook_com`, `yahoo_com`, `aol_com`, and more) |
 | `platform`, `platform_version` | Phone or browser (`iphone`, `pixel`, `chrome`, `edge`, `firefox`) and its model or version. `platform` is `null` on desktop, and `platform_version` is `null` on desktop and webmail |
 | `os`, `os_version` | `windows`, `macos`, `ios`, `android`, and the OS version |
 | `theme` | `light`, `dark` |
 
-Always filter on `category` as well as `app`: `outlook` alone is the iPhone app, and an `outlook` prefix also matches `outlook_com` webmail. A filter can match many devices (there are 14 Outlook desktop ones), so pick the ones you mean and check the count before running. The two 120-dpi Outlook devices match their 100% siblings on every field except `name`:
+Always filter on `category` as well as `app`: `outlook` alone is the iPhone app, and an `outlook` prefix also matches `outlook_com` webmail. A filter can match many devices (there are 16 Outlook desktop ones), so pick the ones you mean and check the count before running. The two 120-dpi Outlook devices match their 100% siblings on every field except `name`:
 
 ```typescript
 const { results: devices } = await client.previews.listDevices();
@@ -163,14 +163,20 @@ const device_ids = picks.map((d) => d.id); // 2 devices = 2 previews
 
 ## Preview HTML from another platform
 
-Device Preview doesn't need Courier to send the email. [Create a template](./templates.md#create-a-template) whose email channel holds a `meta` element for the subject and an `html` element for the markup, then run a preview on its `id`:
+Device Preview doesn't need Courier to send the email. [Create a template](./templates.md#create-a-template) whose email channel holds the markup in `raw.html` and the subject in a `meta` element, then run a preview on its `id`. This is the shape the HTML editor saves, and Courier renders `raw.html` as written, so the doctype, `<head>`, styles, and Outlook conditional comments reach each client:
 
 ```json
-{ "type": "channel", "channel": "email", "elements": [
-  { "type": "meta", "title": "Your order has shipped" },
-  { "type": "html", "content": "<table role=\"presentation\" width=\"600\"><tr><td>Hi {{profile.name}}, order {{data.order_id}} is on its way.</td></tr></table>" }
-] }
+{ "type": "channel", "channel": "email",
+  "elements": [{ "type": "meta", "title": "Your order {{data.order_id}} has shipped" }],
+  "raw": {
+    "html": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body><table role=\"presentation\" width=\"600\"><tr><td>Hi {{profile.name}}, order {{data.order_id}} is on its way.</td></tr></table></body></html>",
+    "transformers": ["handlebars"]
+  } }
 ```
+
+- **Don't put a complete email in an `html` element.** It renders as one block inside the brand's layout, with its doctype, `<meta>` tags, and comments removed, Outlook conditionals included, so the screenshots show a different email.
+- **Put the subject in `meta`, not `raw.subject`.** `raw.subject` is used as written, without variables, and wins over `meta` when both are set.
+- **Another platform's merge tags don't fill.** With the Handlebars transformer, `{{first_name}}` renders empty (write `{{data.first_name}}`), and a Liquid filter such as `{{ first_name | default: "there" }}` fails the run with `RENDER_FAILED`. Leave `transformers` out to preview the tags as written.
 
 ## Errors
 
