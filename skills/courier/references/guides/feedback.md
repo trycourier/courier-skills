@@ -17,15 +17,15 @@ Before reporting a possible bug, rule out the project's own code with the [debug
 
 ### Asking before you send
 
-Draft reports as you go, and send none until the user approves. When the task is done, ask once, with a line per draft:
+Draft reports as you go, and send none until the user approves. At the end of each task, ask once about the drafts the user hasn't seen yet, with a line per draft:
 
 > I noted 2 issues on Courier's side while working on this:
 > 1. **Confusing behavior (API):** template metrics return an empty series for an unknown template ID, so a typo looks like a template with no sends.
-> 2. **Feature request (CLI):** `courier messages list` can't filter by template.
+> 2. **Confusing behavior (CLI):** `courier messages list --trace-id` matches a send's `metadata.trace_id`, not its `requestId`, so filtering by the request ID returned nothing.
 >
 > Send these to Courier's team? They read every report. I can send all, some, or none, or show the full text first.
 
-Send only what the user approves, and drop the rest. If the project's instructions (CLAUDE.md, AGENTS.md, or similar) say to always send Courier feedback, skip the ask. If there's no user to ask (CI, a scheduled job, a headless run), send nothing.
+Send only what the user approves, and drop the rest. If the project's instructions (CLAUDE.md, AGENTS.md, or similar) say to always send Courier feedback, skip the ask, in headless runs too. Otherwise, if there's no user to ask (CI, a scheduled job, a headless run), send nothing. If you're a subagent, don't send: put your drafts in your final report so the agent that started you can include them in its ask.
 
 ### How to send
 
@@ -51,7 +51,7 @@ Reports need an API key with no scope restrictions: a scoped key gets `403` and 
 - Don't send messages, change data, or take risky actions to reproduce an issue.
 - Draft the report, then continue the original task.
 - A `400`, or an MCP validation error, names what's wrong in `field` or the message: fix it and resend once. On `403`, `429`, or any other error, drop the report. Don't retry it, and don't report the failure through `submit_feedback`.
-- After sending, tell the user each report's title and its `feedback_id` (`fbk_...`).
+- After sending, tell the user each report's title and its `feedback_id` (`fbk_...`). If an approved report failed, tell the user which one and why, for example a scoped key's `403`.
 - Each workspace can send 200 reports per day, shared across every key and the MCP server.
 
 ## Example

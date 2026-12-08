@@ -80,7 +80,7 @@ Python uses the same method in snake_case (`listVersions` → `list_versions`, `
 | Replace a provider config (full PUT) | `client.providers.update(id, { provider, settings, ... })` |
 | List provider catalog (required `settings` schema) | `client.providers.catalog.list({ keys?, name?, channel? })` |
 | Cancel a message (only while it's still in flight; an unknown ID returns `404`) | `client.messages.cancel(messageId)` |
-| Report a Courier bug, confusing behavior, or feature request (Feedback API) | `client.feedback.create({ category, surface, title, description, location?, expected_behavior?, request_id?, model?, harness? })` → `{ feedback_id }`, see [feedback.md](./guides/feedback.md) |
+| Report a Courier bug, confusing behavior, or feature request, after the user approves (Feedback API) | `client.feedback.create({ category, surface, title, description, location?, expected_behavior?, request_id?, model?, harness? })` → `{ feedback_id }`, see [feedback.md](./guides/feedback.md) |
 | Retrieve a template | `client.notifications.retrieve(templateId)` |
 | List templates | `client.notifications.list()` |
 | Replace a template (full PUT) | `client.notifications.replace(templateId, { notification, state })` |
