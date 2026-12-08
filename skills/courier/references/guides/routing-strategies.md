@@ -10,7 +10,7 @@ Workspace-level, reusable routing configurations. A routing strategy bundles a `
 - Routing strategy IDs use the `rs_` prefix (e.g., `rs_01abc123`) and are opaque, workspace-scoped values
 - `name` and `routing` are the only required fields on create; both `channels` and `providers` are top-level optional fields that default to empty when omitted
 - **Channel-level vs provider-level config:** `channels.{channel}.providers` is the **ordered failover list** for a channel (position = priority). The **top-level** `providers` map carries **per-provider** settings (`override`, `if`, `timeouts`, `metadata`) keyed by provider name. You typically use both: `channels.email.providers: ["sendgrid","aws-ses"]` for order, and `providers.sendgrid.override: {...}` for SendGrid-specific config
-- Channel and provider `timeouts` need an Enterprise plan. On other plans, create and replace still return `201`/`200` but drop the `timeouts` silently and keep every other field, and sends through the strategy still go out. `GET` the strategy back to confirm the timeouts were kept. On a send, `timeout.channel` and `timeout.provider` return `402` on any plan below Enterprise, while `timeout.message`, `escalation` and `criteria` work on every plan. See [routing timeouts](https://www.courier.com/docs/send/routing#timeouts)
+- Channel and provider `timeouts` (milliseconds) only matter on an Enterprise plan, the one plan where Courier moves past a slow provider or channel; its defaults are 5 minutes per provider and 30 minutes per channel. On a send, `timeout.channel` and `timeout.provider` return `402` on any plan below Enterprise, while `timeout.message` works on every plan. See [routing timeouts](https://www.courier.com/docs/send/routing#timeouts)
 - `routing.method` is `"single"` (try channels in order until one succeeds) or `"all"` (send to all channels in parallel)
 - **Design Studio names these differently.** **Basic** sends on every channel you switch on. **Advanced** has two lists: everything under **Always send to** (at least one channel) sends, and if the last of those fails, Courier tries the channels in the fallback list below it, in order, until one delivers. For Slack, then Teams, then SMS, then email, put Slack under Always send to and the rest, in that order, in the fallback list. Inside a channel, **To the best of** tries providers in order and **To all** sends through every one
 - `PUT /routing-strategies/{id}` is a **full replacement**, any field you omit is reset to its default
@@ -68,7 +68,7 @@ const strategy = await client.routingStrategies.create({
   channels: {
     email: {
       providers: ["sendgrid", "aws-ses"], // failover order
-      timeouts: { provider: 5000, channel: 30000 }, // Enterprise plan only, dropped silently on other plans
+      timeouts: { provider: 120000, channel: 600000 }, // ms, Enterprise only; defaults are 5 min and 30 min
       override: {
         // channel-level override applied to every provider
       },
@@ -80,7 +80,7 @@ const strategy = await client.routingStrategies.create({
       override: {
         body: { ip_pool_name: "transactional" }
       },
-      timeouts: 4000, // Enterprise plan only, dropped silently on other plans
+      timeouts: 120000, // ms, Enterprise only
       if: "profile.email_verified === true"
     }
   }
