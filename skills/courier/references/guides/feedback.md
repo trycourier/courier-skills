@@ -35,6 +35,8 @@ Report through the Courier API, using the first of these that's available:
 2. `courier feedback create` (CLI 6.1.0 or later)
 3. `client.feedback.create(...)` (Node and Python SDK 10.1.0 or later)
 
+If none of these is available, don't send, and never fall back to the docs server's `submit_feedback`. Tell the user the reports are drafted but unsent, and that sending needs the `courier` MCP server, the CLI, or an SDK with an unscoped API key.
+
 Reports need an API key with no scope restrictions: a scoped key gets `403` and a JWT gets `401`.
 
 ### What to include
