@@ -193,7 +193,7 @@ The same setup can be done over the API, configure the provider integrations via
 
 Courier fails over to the next provider when:
 - Provider returns a 5xx error (after built-in retries)
-- Provider is slower than its timeout. Setting `timeout.provider` or `timeout.channel` on a send returns `402` below the Business tier
+- Provider is slower than its timeout. Setting `timeout.provider` or `timeout.channel` on a send returns `402` on any plan below Enterprise
 - Provider-specific permanent error (e.g., invalid credentials)
 - Provider rate-limits the send, once Courier's retries (up to 24 hours) run out
 
