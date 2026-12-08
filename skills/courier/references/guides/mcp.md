@@ -104,7 +104,7 @@ Call the server's `tools/list` for exact names and parameters. Tools follow the 
 | Preferences and digests | `list_preference_logs` lists preference changes. Set a topic's digest with `digest` on `create_preference_topic` / `replace_preference_topic`; move a user onto a schedule with `digest_schedule_id` on `update_user_preference_topic`. `release_digest` releases a whole schedule, `release_user_digest` one recipient and topic |
 | Bulk | `create_bulk_job` (`message.event` required) → `add_bulk_users` → `run_bulk_job`, in that order ([bulk.md](./bulk.md)) |
 | Translations | `get_translation` / `update_translation` are workspace `.po` strings for `{{t}}`, not template translations |
-| Feedback | `submit_feedback` sends a report to Courier's team, not a support ticket. It needs a key with no scope restrictions and shares the workspace's 200-a-day limit with the REST endpoint ([feedback.md](./feedback.md)) |
+| Feedback | `submit_feedback` sends a report to Courier's team, not a support ticket. Call it only after the user approves the report. It needs a key with no scope restrictions and shares the workspace's 200-a-day limit with the REST endpoint ([feedback.md](./feedback.md)) |
 
 ## Error Handling
 
