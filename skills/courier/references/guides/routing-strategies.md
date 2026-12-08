@@ -9,8 +9,9 @@ Workspace-level, reusable routing configurations. A routing strategy bundles a `
 ### Rules
 - Routing strategy IDs use the `rs_` prefix (e.g., `rs_01abc123`) and are opaque, workspace-scoped values
 - `name` and `routing` are the only required fields on create; both `channels` and `providers` are top-level optional fields that default to empty when omitted
-- **Channel-level vs provider-level config:** `channels.{channel}.providers` is the **ordered failover list** for a channel (position = priority). The **top-level** `providers` map carries **per-provider** settings (`override`, `if`, `timeouts`, `metadata`) keyed by provider name. You typically use both: `channels.email.providers: ["sendgrid","aws-ses"]` for order, and `providers.sendgrid.override: {...}` for SendGrid-specific config
-- Channel and provider `timeouts` (milliseconds) only matter on an Enterprise plan, the one plan where Courier moves past a slow provider or channel; its defaults are 5 minutes per provider and 30 minutes per channel. On a send, `timeout.channel` and `timeout.provider` return `402` on any plan below Enterprise, while `timeout.message` works on every plan. See [routing timeouts](https://www.courier.com/docs/send/routing#timeouts)
+- **Channel-level vs provider-level config:** `channels.{channel}.providers` is the **ordered failover list** for a channel (position = priority). The **top-level** `providers` map carries **per-provider** settings (`override`, `if`, `timeout`, `metadata`) keyed by provider name. You typically use both: `channels.email.providers: ["sendgrid","aws-ses"]` for order, and `providers.sendgrid.override: {...}` for SendGrid-specific config
+- **The key is `timeout`, singular**: a number or `{ channel, provider }` on `channels.{channel}`, a number on `providers.{provider}`. The API reference and the Node SDK's types call it `timeouts`, and the API strips that unknown key: create and replace return `201`/`200` with no timeout saved, on every plan. In TypeScript, build `channels` and `providers` outside the call (as below) so the excess-property check doesn't reject `timeout`, then `GET` the strategy back to confirm it was kept
+- Saving a strategy has no plan check. Courier only moves past a slow provider or channel on an Enterprise plan, by default after 5 minutes per provider and 30 per channel. On a send, `timeout.channel`, `timeout.provider`, or a channel or provider `timeout` return `402` below Enterprise, while `timeout.message` works on every plan. See [routing timeouts](https://www.courier.com/docs/send/routing#timeouts)
 - `routing.method` is `"single"` (try channels in order until one succeeds) or `"all"` (send to all channels in parallel)
 - **Design Studio names these differently.** **Basic** sends on every channel you switch on. **Advanced** has two lists: everything under **Always send to** (at least one channel) sends, and if the last of those fails, Courier tries the channels in the fallback list below it, in order, until one delivers. For Slack, then Teams, then SMS, then email, put Slack under Always send to and the rest, in that order, in the fallback list. Inside a channel, **To the best of** tries providers in order and **To all** sends through every one
 - `PUT /routing-strategies/{id}` is a **full replacement**, any field you omit is reset to its default
@@ -57,6 +58,28 @@ const strategyId = strategy.id; // "rs_..."
 
 **TypeScript:**
 ```typescript
+// Declared outside the call: the SDK types the key as `timeouts`, which the API drops,
+// and an inline object literal with `timeout` fails TypeScript's excess-property check.
+const channels = {
+  email: {
+    providers: ["sendgrid", "aws-ses"], // failover order
+    timeout: { provider: 120000, channel: 600000 }, // only acted on for Enterprise
+    override: {
+      // channel-level override applied to every provider
+    },
+    if: "data.locale !== 'ja-JP'" // skip this channel entirely when false
+  }
+};
+const providers = {
+  sendgrid: {
+    override: {
+      body: { ip_pool_name: "transactional" }
+    },
+    timeout: 120000, // only acted on for Enterprise
+    if: "profile.email_verified === true"
+  }
+};
+
 const strategy = await client.routingStrategies.create({
   name: "Email via SendGrid",
   description: "Routes email through SendGrid with SES failover",
@@ -65,26 +88,10 @@ const strategy = await client.routingStrategies.create({
     method: "single",
     channels: ["email"]
   },
-  channels: {
-    email: {
-      providers: ["sendgrid", "aws-ses"], // failover order
-      timeouts: { provider: 120000, channel: 600000 }, // ms, Enterprise only; defaults are 5 min and 30 min
-      override: {
-        // channel-level override applied to every provider
-      },
-      if: "data.locale !== 'ja-JP'" // skip this channel entirely when false
-    }
-  },
-  providers: {
-    sendgrid: {
-      override: {
-        body: { ip_pool_name: "transactional" }
-      },
-      timeouts: 120000, // ms, Enterprise only
-      if: "profile.email_verified === true"
-    }
-  }
+  channels,
+  providers
 });
+// Retrieve it and check that channels.email.timeout came back; if not, the key was dropped
 ```
 
 Returns `201` with the full strategy document (including `id`, `created`, `creator`).

@@ -187,7 +187,7 @@ With [Journeys](./journeys.md), build exit logic directly into the DAG using bra
 The same setup can be done over the API, configure the provider integrations via `/providers`, then define priority order per channel via a routing strategy's `channels.{channel}.providers` array. The position of a provider key in that array is the drag-to-reorder equivalent.
 
 - See [providers.md](./providers.md) for configuring provider integrations (catalog discovery, key rotation, per-provider `settings`).
-- See [routing-strategies.md](./routing-strategies.md) for the full routing strategy CRUD, per-provider `override`/`if`/`timeouts`, and how to link the resulting `rs_...` to templates via `routing.strategy_id`.
+- See [routing-strategies.md](./routing-strategies.md) for the full routing strategy CRUD, per-provider `override`/`if`/`timeout`, and how to link the resulting `rs_...` to templates via `routing.strategy_id`.
 
 ### When Failover Triggers
 
