@@ -81,8 +81,10 @@ Body text content with optional formatting.
 |----------|------|----------|-------------|
 | `content` | `string` | Yes* | Text content (supports `{{variables}}`). *Either `content` or `elements` |
 | `align` | `"left"` \| `"center"` \| `"right"` | No | Text alignment. Defaults to `"left"`; include it explicitly to avoid ambiguity across renderers |
-| `text_style` | `"text"` \| `"h1"` \| `"h2"` \| `"subtext"` | No | Heading level or subtext |
+| `text_style` | `"text"` \| `"h1"` \| `"h2"` \| `"h3"` \| `"subtext"` | No | Heading level or subtext |
 | `format` | `"markdown"` | No | Enable markdown rendering (`**bold**`, `*italic*`, links) |
+| `background_color` | `string` | No | Background for the whole block, e.g. `"#FFF4E5"`. This is how to put a background behind text. Applies to email; Inbox shows the text without it |
+| `padding` | `string` | No | Space inside the block, e.g. `"12px 16px"`. Pair it with `background_color`. Applies to email |
 
 **Styled text:** for color, bold, and other rich styling, `text` takes nested children via `elements` (instead of `content`), with the styling carried on the `string`/`link` children. This form works everywhere: inline sends and stored templates.
 
@@ -97,13 +99,12 @@ Styling properties on `string`/`link` children:
 | Property | Type | Description |
 |----------|------|-------------|
 | `color` | `string` | CSS text color |
-| `highlight` | `string` | CSS highlight (background) color |
 | `bold` | `boolean` | Apply bold |
 | `italic` | `boolean` | Apply italic |
 | `strikethrough` | `boolean` | Apply strikethrough |
 | `underline` | `boolean` | Apply underline |
 
-Inline sends via `POST /send` also tolerate these styling properties flat on the `text` element itself, but the Templates API accepts only the nested form, so use it everywhere.
+Put these on the `string`/`link` children, which is where they render on inline sends and stored templates alike. If you set them on the `text` element itself, `POST /send` accepts them but renders the text unstyled, and the Templates API rejects them.
 
 ### action
 
