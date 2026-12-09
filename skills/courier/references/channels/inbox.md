@@ -142,12 +142,15 @@ The `{ title, body }` shorthand used in the examples above **only works for inli
 
 The `channel` wrapper selects which content renders on the inbox. It does not select delivery, see [the four places a channel is named](../guides/elemental.md#the-channel-element-vs-the-three-other-places-a-channel-is-named).
 
+The inbox renders `meta` (the title), `text` and `action`. Text keeps bold, italic, strikethrough and links, and each `list` item arrives as a line of text. `image`, `divider`, `quote` and `columns` render in email only, so put them in an `email` channel block, or set `"channels": ["email"]` on them at the top level. Inside an `inbox` channel block they still render for the inbox.
+
 ## Troubleshooting
 
 | Symptom | Cause |
 |---|---|
 | `UNROUTABLE`, no `reason` and no `error` field | No `courier` provider in this environment (a custom environment, or it was deleted). See [Setup](#setup) |
 | `UNROUTABLE`, "Information required by the provider was not included." | A re-added `courier` provider is missing `simple_profile_req`. See [Setup](#setup) |
+| `UNDELIVERABLE`, "The partial columns-block could not be found" | The inbox content contains a `columns` element. Move it to an `email` channel block, or set `"channels": ["email"]` on it at the top level |
 | `UNROUTABLE` / `PROVIDER_ERROR`, "No provider(s) courier in the list of message channel provider(s): undefined." | The template has no routing strategy attached. See below |
 | Template send fails but the same content sent inline succeeds | Same cause. Inline content never consults the template's routing, so this comparison misleads rather than isolating the bug |
 | Message sent, never visible in the app | Client-side. See [inbox/rendering.md](../inbox/rendering.md) |

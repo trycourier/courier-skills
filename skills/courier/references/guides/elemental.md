@@ -125,7 +125,7 @@ Clickable button or link.
 |----------|------|----------|-------------|
 | `content` | `string` | Yes | Button/link label |
 | `href` | `string` | Yes | Target URL |
-| `action_id` | `string` | No | Unique ID for tracking clicks |
+| `action_id` | `string` | No | Slack only: sent as the Block Kit `action_id`, so your Slack app can tell which button was clicked |
 | `style` | `"button"` \| `"secondary"` \| `"tertiary"` \| `"link"` | No | `button` (default) is filled, `secondary` outlined, `tertiary` the quietest, `link` inline text. Each channel draws them as closely as it can. |
 | `align` | `"center"` \| `"left"` \| `"right"` \| `"full"` | No | Alignment (default: `"center"`) |
 | `background_color` | `string` | No | The fill for `button`; the border and label for `secondary`; for `tertiary`, the label (underlined in email) and the fill in the Inbox |
@@ -270,7 +270,7 @@ Multi-column layouts for email and other rich channels.
       "type": "column",
       "width": "60%",
       "elements": [
-        { "type": "text", "content": "**{{data.product_name}}**", "format": "markdown", "align": "left" },
+        { "type": "text", "content": "**{{data.product_name}}**", "align": "left" },
         { "type": "text", "content": "${{data.price}}", "align": "left" }
       ]
     }
@@ -295,9 +295,9 @@ Multi-column layouts for email and other rich channels.
 ```json
 { "type": "columns", "gap": "12px", "elements": [
   { "type": "column", "width": "50%", "background_color": "#EEF9F7", "padding": "18px", "border_radius": "14px",
-    "elements": [{ "type": "text", "content": "**42%** faster onboarding", "format": "markdown", "align": "center" }] },
+    "elements": [{ "type": "text", "content": "**42%** faster onboarding", "align": "center" }] },
   { "type": "column", "width": "50%", "background_color": "#EEF9F7", "padding": "18px", "border_radius": "14px",
-    "elements": [{ "type": "text", "content": "**3×** more engagement", "format": "markdown", "align": "center" }] }
+    "elements": [{ "type": "text", "content": "**3×** more engagement", "align": "center" }] }
 ] }
 ```
 
