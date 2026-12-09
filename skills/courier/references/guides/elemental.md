@@ -344,7 +344,7 @@ Raw HTML for formatting the other elements can't express. Renders in email only,
 
 `{ "type": "jsonnet", "template": "<Jsonnet source>" }`: evaluated to JSON at render time.
 
-It renders on Slack, Microsoft Teams and webhooks only; every other channel skips it. Route the send to one of those channels (for example `routing: { method: "single", channels: ["slack"] }`): with no routing, a user who has an email gets an email with nothing in it. In Slack the template evaluates to a Block Kit block such as `{ type: "section", text: { type: "mrkdwn", text: "..." } }`, or to an array, which adds one block per item. On webhooks only the first block becomes the payload, so make jsonnet the only element there. Read send data with `data("path")` (a second argument is the default) and the profile with `profile("path")`. Bare `data.x` fails, because `data` is a function there.
+It renders on Slack, Microsoft Teams and webhooks only; every other channel skips it. Route the send to one of those channels (for example `routing: { method: "single", channels: ["slack"] }`): with no routing the send follows the workspace's default routing, which can pick email, where jsonnet renders nothing. In Slack the template evaluates to a Block Kit block such as `{ type: "section", text: { type: "mrkdwn", text: "..." } }`, or to an array, which adds one block per item. On webhooks only the first block becomes the payload, so make jsonnet the only element there. Read send data with `data("path")` (a second argument is the default) and the profile with `profile("path")`. Bare `data.x` fails, because `data` is a function there.
 
 ### comment
 
