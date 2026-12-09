@@ -344,6 +344,8 @@ Raw HTML for formatting the other elements can't express. Renders in email only,
 
 `{ "type": "jsonnet", "template": "<Jsonnet source>" }`: evaluated to JSON at render time.
 
+It renders on Slack, Microsoft Teams and webhooks only; every other channel skips it. In Slack the output becomes one Block Kit block, so the template must evaluate to a block such as `{ type: "section", text: { type: "mrkdwn", text: "..." } }`. Read send data with `data("path")` (a second argument is the default) and the profile with `profile("path")`. Bare `data.x` fails, because `data` is a function there.
+
 ### comment
 
 `{ "type": "comment", "comment": "Author note" }`: never renders. An optional `object` field holds structured notes.
