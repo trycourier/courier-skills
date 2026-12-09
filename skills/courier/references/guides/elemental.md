@@ -82,7 +82,6 @@ Body text content with optional formatting.
 | `content` | `string` | Yes* | Text content (supports `{{variables}}`). *Either `content` or `elements` |
 | `align` | `"left"` \| `"center"` \| `"right"` | No | Text alignment. Defaults to `"left"`; include it explicitly to avoid ambiguity across renderers |
 | `text_style` | `"text"` \| `"h1"` \| `"h2"` \| `"h3"` \| `"subtext"` | No | Heading level or subtext |
-| `format` | `"markdown"` | No | Enable markdown rendering (`**bold**`, `*italic*`, links) |
 | `background_color` | `string` | No | Background for the whole block, e.g. `"#FFF4E5"`. This is how to put a background behind text. Applies to email; Inbox shows the text without it |
 | `padding` | `string` | No | Space inside the block, e.g. `"12px 16px"`. Pair it with `background_color`. Applies to email |
 
@@ -125,10 +124,11 @@ Clickable button or link.
 |----------|------|----------|-------------|
 | `content` | `string` | Yes | Button/link label |
 | `href` | `string` | Yes | Target URL |
-| `action_id` | `string` | No | Slack only: sent as the Block Kit `action_id`, so your Slack app can tell which button was clicked |
 | `style` | `"button"` \| `"secondary"` \| `"tertiary"` \| `"link"` | No | `button` (default) is filled, `secondary` outlined, `tertiary` the quietest, `link` inline text. Each channel draws them as closely as it can. |
 | `align` | `"center"` \| `"left"` \| `"right"` \| `"full"` | No | Alignment (default: `"center"`) |
 | `background_color` | `string` | No | The fill for `button`; the border and label for `secondary`; for `tertiary`, the label (underlined in email) and the fill in the Inbox |
+
+`/send` accepts an `action_id` on an action, but no channel receives it: a Slack button gets the `action_id` Slack generates. Leave it out.
 
 ### image
 
@@ -151,7 +151,7 @@ Embedded image with optional link.
 | `href` | `string` | No | Link URL when image is clicked |
 | `alt_text` | `string` | No | Alt text for accessibility |
 | `width` | `string` | No | CSS width (e.g., `"300px"`, `"50%"`) |
-| `align` | `"center"` \| `"left"` \| `"right"` \| `"full"` | No | Image alignment |
+| `align` | `"center"` \| `"left"` \| `"right"` | No | Image alignment |
 
 ### channel
 
@@ -171,7 +171,7 @@ Channel-specific content branches. When present at the top level, **all** siblin
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
-| `channel` | `string` | Yes | Channel name: `"email"`, `"push"`, `"sms"`, `"inbox"`, `"direct_message"`, a provider like `"slack"`, or `"default"` (for every channel without its own block) |
+| `channel` | `string` | Yes | Channel name: `"email"`, `"push"`, `"sms"`, `"inbox"`, `"direct_message"`, a provider like `"slack"` or `"msteams"` (not `"teams"`), or `"default"` (for every channel without its own block) |
 | `elements` | `array` | No | Nested elements for this channel |
 | `raw` | `object` | No | Raw provider-specific payload (required if `elements` is omitted) |
 
@@ -232,7 +232,7 @@ Blockquote for highlighted text or testimonials.
 | `content` | `string` | Yes | Quote text |
 | `align` | `"center"` \| `"left"` \| `"right"` \| `"full"` | No | Alignment |
 | `border_color` | `string` | No | CSS border color |
-| `text_style` | `"text"` \| `"h1"` \| `"h2"` \| `"subtext"` | No | Text styling. Defaults to `"text"` |
+| `text_style` | `"text"` \| `"h1"` \| `"h2"` \| `"h3"` \| `"subtext"` | No | Text styling. Leave it out for the default quote style |
 
 ### group
 
@@ -408,6 +408,8 @@ Tag an element and reference it from another:
 ### Channel Filtering (`channels`)
 
 Show an element only on some channels without a `channel` container: add `"channels": ["email"]` to the element.
+
+The values are channel names: `email`, `push`, `sms`, `inbox`, `direct_message`. Slack and Teams are both `direct_message` here, and a provider name such as `"slack"` never matches, so the element silently disappears. For content that differs per provider, use top-level `channel` elements, which do accept provider names.
 
 ---
 
