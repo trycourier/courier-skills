@@ -86,7 +86,7 @@ If the failing channel is `inbox` and the send itself looks correct, the problem
 
 ## Reporting to Courier
 
-Courier wants feedback on every interaction with Courier: the API, SDKs, CLI, MCP server, docs, and app. When something gets in your way (an error you can't explain, a response that contradicts the docs, a step that took too many tries) or a feature would have made the task easier, draft a report and keep working. Note the request ID if an API call shows the problem. For a possible bug, rule out the project's own code first with the ladder above. Docs problems are reports too: draft them the same way, not through the docs server's `submit_feedback`. Never send a report without asking: when the task is done, show the user your drafts and ask once whether to send them to Courier's team. Send approved reports with the `courier` MCP server's `submit_feedback`, `courier feedback create`, or `client.feedback.create`. Never include secrets, customer data, or the project's own code. How to write and send reports: [feedback.md](./references/guides/feedback.md).
+Courier wants feedback on every interaction with Courier: the API, SDKs, CLI, MCP server, docs, and app. When something gets in your way (an error you can't explain, a response that contradicts the docs, a step that took too many tries) or a feature would have made the task easier, draft a report and keep working. Note the request ID if an API call shows the problem. For a possible bug, rule out the project's own code first with the ladder above. Docs problems are reports too: draft them the same way, not through the docs server's `submit_feedback`. Never send a report without asking: when the task is done, show the user your drafts and ask once whether to send them to Courier's team. Send approved reports with the `courier` MCP server's `feedback_create`, `courier feedback create`, or `client.feedback.create`. Never include secrets, customer data, or the project's own code. How to write and send reports: [feedback.md](./references/guides/feedback.md).
 
 ## Verifying Against Live Sources
 
@@ -138,7 +138,7 @@ When you need an API signature, SDK method, or feature not covered in these reso
 | **Webhooks both directions**: outbound events to your endpoint, inbound events into Courier | [webhooks.md](./references/guides/webhooks.md) |
 | **Debugging any delivery failure**: start here | [cli.md](./references/guides/cli.md) |
 | MCP setup, API server to operate, docs server to look things up | [mcp.md](./references/guides/mcp.md) |
-| **Reporting to Courier**: a bug, confusing behavior, or a feature request, from your agent or by hand (Feedback API, `submit_feedback`) | [feedback.md](./references/guides/feedback.md) |
+| **Reporting to Courier**: a bug, confusing behavior, or a feature request, from your agent or by hand (Feedback API, `feedback_create`) | [feedback.md](./references/guides/feedback.md) |
 | Email: overrides, attachments, bounces, delivery tracking (SendGrid and SES stay at `SENT` without their webhooks), SMTP setup traps | [email.md](./references/channels/email.md) |
 | SMS: 10DLC rule, mirroring STOP opt-outs into preferences yourself | [sms.md](./references/channels/sms.md) |
 | Push: tokens, reaching every device (`routing_method: "all"`), FCM, Expo, web push, overrides | [push.md](./references/channels/push.md) |

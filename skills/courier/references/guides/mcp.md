@@ -9,7 +9,7 @@
 | URL | `https://mcp.courier.com` | `https://www.courier.com/docs/mcp` |
 | Auth | API key (required) in `api_key`, `Authorization: Bearer`, or `x-api-key` | **None**, public docs |
 | Purpose | **Do things**: send, manage templates, journeys, profiles, preferences | **Look things up**: search docs, read pages, read the OpenAPI specs |
-| Tools | ~170 (see inventory below) | `search_courier`, `query_docs_filesystem_courier` |
+| Tools | 169, one per API operation, named after the SDK method (`messages_retrieve`) | `search_courier`, `query_docs_filesystem_courier` |
 | Reach for it when | You're operating on a workspace | You need semantics, a parameter shape, or a page you can't name |
 
 Most agent sessions want **both**: the docs MCP to learn the correct shape, the API MCP to execute it.
@@ -31,15 +31,15 @@ When to use which source, including the cheaper `.md` page fetch: [Verifying Aga
 
 ## API MCP Server
 
-> The tool inventory below is a snapshot. Tool names and coverage drift as Courier ships, so **the server's live `tools/list` wins over this file**. An advertised tool doesn't prove its endpoint still exists: if a tool returns a `404` or route error, check the [API reference](https://www.courier.com/docs/api-reference/) before assuming you called it wrong.
+> The tool notes below are a snapshot. The server generates its tools from the API spec, so **its live `tools/list` wins over this file**. An advertised tool doesn't prove its endpoint still exists: if a tool returns a `404` or route error, check the [API reference](https://www.courier.com/docs/api-reference/) before assuming you called it wrong.
 
 ## Quick Reference
 
 ### Rules
 - Auth via the `api_key` header, `Authorization: Bearer <key>`, or `x-api-key`, with a key from [Platform → API Keys](https://app.courier.com/settings/api-keys) in the environment the agent should act on. Use a dedicated key per environment for production or CI
-- Coverage is most of the API, including template and journey writes, but newly shipped endpoints can lag (see [Known gaps](#known-gaps)). If a tool you need isn't in `tools/list`, use the SDK, CLI, or REST
-- After setup, confirm with one read call (`list_notifications` or `list_messages`). Don't write to a workspace only to verify setup
-- Qualify tool names with the server name (e.g. `courier:list_messages`) in prompts and docs
+- Every API operation has a tool, named after the SDK method (`client.messages.retrieve()` is `messages_retrieve`). If a tool you need isn't in `tools/list`, the endpoint is newer than the server (see [Known gaps](#known-gaps)): use the SDK, CLI, or REST
+- After setup, confirm with one read call (`notifications_list` or `messages_list`). Don't write to a workspace only to verify setup
+- Qualify tool names with the server name (e.g. `courier:messages_list`) in prompts and docs
 - MCP and the [CLI](./cli.md) cover substantially the same surface with the same key. Pick MCP inside an MCP-capable editor or agent, the CLI for shell-only environments, pipelines, and CI/CD
 
 ---
@@ -93,18 +93,20 @@ Point any MCP client at `https://mcp.courier.com` with the key in any of the thr
 
 ## Available Tools
 
-Call the server's `tools/list` for exact names and parameters. Tools follow the API's resources (`send_message`, `get_message_history`, `create_notification`, `invoke_journey`, `create_or_merge_user`, …). What the names don't tell you:
+Call the server's `tools/list` for exact names and parameters. There is one tool per API operation, named after the SDK method: `client.messages.retrieve()` is `messages_retrieve`. Examples: `send_message`, `messages_history`, `notifications_create`, `journeys_invoke`, `profiles_create`. What the names don't tell you:
 
 | Area | Know this |
 |------|-----------|
-| Delivery debugging | `list_messages`, `get_message_history`, `get_message_content`, `trace_message`: the same ladder as the [CLI](./cli.md#debugging-workflow) |
-| Templates | `publish_notification` publishes the draft or a past version. `put_notification_locale` writes one locale and merges ([localization.md](./localization.md)). `get_notification_metrics` follows [metrics.md](./metrics.md)'s window rules |
-| Device Preview | `create_preview_run` is billed per device ([device-preview.md](./device-preview.md)) |
-| Journeys | `create_journey` takes a trigger and an exit only and makes a DRAFT; add send nodes with `replace_journey` once the journey's templates exist. Publish each template with `publish_journey_template` (or create it published) before `publish_journey`, which doesn't publish them ([journeys.md](./journeys.md)) |
-| Preferences and digests | `list_preference_logs` lists preference changes. Set a topic's digest with `digest` on `create_preference_topic` / `replace_preference_topic`; move a user onto a schedule with `digest_schedule_id` on `update_user_preference_topic`. `release_digest` releases a whole schedule, `release_user_digest` one recipient and topic |
-| Bulk | `create_bulk_job` (`message.event` required) → `add_bulk_users` → `run_bulk_job`, in that order ([bulk.md](./bulk.md)) |
-| Translations | `get_translation` / `update_translation` are workspace `.po` strings for `{{t}}`, not template translations |
-| Feedback | `submit_feedback` sends a report to Courier's team, not a support ticket. Call it only after the user approves the report. It needs a key with no scope restrictions and shares the workspace's 200-a-day limit with the REST endpoint ([feedback.md](./feedback.md)) |
+| Sending | `send_message` does every send: inline `message.content`, a template in `message.template`, or a list in `message.to.list_id`. There are no separate template or list send tools |
+| Delivery debugging | `messages_list` (filter by `recipient` or `traceId`), `messages_retrieve`, `messages_history`, `messages_content`: the same ladder as the [CLI](./cli.md#debugging-workflow). There is no trace tool |
+| Templates | `notifications_publish` publishes the draft or a past version. `notifications_put_locale` writes one locale and merges ([localization.md](./localization.md)). `notifications_get_metrics` follows [metrics.md](./metrics.md)'s window rules |
+| Device Preview | `notifications_previews_runs_create` is billed per device ([device-preview.md](./device-preview.md)) |
+| Journeys | `journeys_create` takes a trigger and an exit only and makes a DRAFT; add send nodes with `journeys_replace` once the journey's templates exist. Publish each template with `journeys_templates_publish` (or create it published) before `journeys_publish`, which doesn't publish them ([journeys.md](./journeys.md)) |
+| Preferences and digests | `workspace_preferences_list_logs` lists preference changes. Set a topic's digest with `digest` on `workspace_preferences_topics_create` / `workspace_preferences_topics_replace`; move a user onto a schedule with `digest_schedule_id` on `users_preferences_update_or_create_topic`. `digests_schedules_release` releases a whole schedule, `workspace_preferences_topics_release_digest` one recipient and topic |
+| Bulk | `bulk_create_job` (`message.event` required) → `bulk_add_users` → `bulk_run_job`, in that order ([bulk.md](./bulk.md)) |
+| Translations | `translations_retrieve` / `translations_update` are workspace `.po` strings for `{{t}}`, not template translations |
+| Feedback | `feedback_create` sends a report to Courier's team, not a support ticket. Call it only after the user approves the report. It needs a key with no scope restrictions and shares the workspace's 200-a-day limit with the REST endpoint ([feedback.md](./feedback.md)) |
+| Providers | `providers_update` replaces the whole config and clears any field you omit. To change one setting, use `providers_patch` ([providers.md](./providers.md#update-part-of-a-config-patch)) |
 
 ## Error Handling
 
@@ -114,11 +116,7 @@ Tool errors come back as `{ "error": true, "status": 404, "message": "Profile no
 ## Known gaps
 
 Check `tools/list` first; coverage grows as Courier ships. When a tool or parameter you need is not
-there, use the SDK, CLI, or REST. Areas that have lagged the API:
-
-| Need | Use instead |
-|---|---|
-| Changing part of a provider config (`PATCH /providers/{id}`). `update_provider` is a full replacement, so don't use it to change one setting | `client.providers.patch` or `courier providers patch`, see [providers.md](./providers.md#update-part-of-a-config-patch) |
+there, use the SDK, CLI, or REST. No endpoint is known to lag the API right now.
 
 An absent tool is a possible gap, not proof the endpoint doesn't exist. Check the [API reference](https://www.courier.com/docs/api-reference/).
 
