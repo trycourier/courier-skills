@@ -16,7 +16,7 @@ Examples assume an initialized `client`. Install and API key setup are in [quick
 - **Only Design Studio templates with an email channel.** Anything else returns a `422`. To preview HTML from another platform, wrap it in a template first ([below](#preview-html-from-another-platform)).
 - **It renders the latest draft by default.** Pass `template_version: "published"` for the live version, or a zero-padded published version such as `v002` (`v2` returns a `400`).
 - **Name the devices with exactly one of `device_set_id` or `device_ids`.**
-- **Look up Courier Recommended by name.** Every workspace has one, with a different `pvs_` id in each environment.
+- **Look up Courier Recommended by name.** Most workspaces have one, with a different `pvs_` id in each environment. If it's missing, pick devices from the catalog and pass `device_ids` ([Choose devices](#choose-devices)).
 - **Pass test values in `data`**: `data.profile` fills `{{profile.*}}`, `data.tenant` fills `{{tenant.*}}`, and other keys fill `{{data.*}}`.
 - **Send an `Idempotency-Key`: a new one per run, the same one when retrying a create.** A key reused within 25 hours returns the earlier run; a retry with a new key starts, and bills, a second run.
 - **Runs finish asynchronously**, in 10 to 120 seconds; Outlook clients usually report last. Read the run every 10 seconds for up to 5 minutes. It's done at `COMPLETED` or `FAILED`; each device settles on its own, and one failing device doesn't fail the run.
@@ -47,7 +47,7 @@ Examples assume an initialized `client`. Install and API key setup are in [quick
 ```typescript
 const { results: sets } = await client.previews.listDeviceSets();
 const recommended = sets.find((s) => s.name === "Courier Recommended");
-if (!recommended) throw new Error("No Courier Recommended set in this workspace");
+if (!recommended) throw new Error("No Courier Recommended set: pick devices with listDevices() instead");
 ```
 
 ### 2. Start the run

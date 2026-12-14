@@ -153,6 +153,6 @@ When you need an API signature, SDK method, or feature not covered in these reso
 
 This skill is for building and debugging. Product, account and support questions (plans and pricing, SLAs, security reviews, billing, retention) and anything else these files don't cover: answer from the docs, through the docs MCP (`search_courier`) or [courier.com/docs](https://www.courier.com/docs), and say so when the docs don't answer it. Don't answer from memory.
 
-Environments and Test→Production promotion are in [quickstart.md](./references/guides/quickstart.md#environments). EU data residency and audit events have no file; for EU, point the SDK at the EU host via the `baseURL` option or `COURIER_BASE_URL`.
+Environments and Test→Production promotion are in [quickstart.md](./references/guides/quickstart.md#environments). EU data residency and audit events have no file; for EU, point the SDK at the EU host via the `baseURL` option or `COURIER_BASE_URL`, and MCP at `https://mcp.eu.courier.com`.
 
 One compliance rule shapes what you build: never send PHI, in content or in `data`, because message logs show the data you send ([compliance](https://www.courier.com/docs/workspaces/compliance)).
