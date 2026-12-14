@@ -6,7 +6,7 @@
 
 | | **API MCP** | **Docs MCP** |
 |---|---|---|
-| URL | `https://mcp.courier.com` | `https://www.courier.com/docs/mcp` |
+| URL | `https://mcp.courier.com`, or `https://mcp.eu.courier.com` for EU workspaces | `https://www.courier.com/docs/mcp` |
 | Auth | API key (required) in `api_key`, `Authorization: Bearer`, or `x-api-key` | **None**, public docs |
 | Purpose | **Do things**: send, manage templates, journeys, profiles, preferences | **Look things up**: search docs, read pages, read the OpenAPI specs |
 | Tools | ~170, all listed in the docs: [All tools](https://www.courier.com/docs/resources/mcp/tools#all-tools) | `search_courier`, `query_docs_filesystem_courier` |
@@ -37,6 +37,7 @@ When to use which source, including the cheaper `.md` page fetch: [Verifying Aga
 
 ### Rules
 - Auth via the `api_key` header, `Authorization: Bearer <key>`, or `x-api-key`, with a key from [Platform → API Keys](https://app.courier.com/settings/api-keys) in the environment the agent should act on. Use a dedicated key per environment for production or CI
+- **EU workspaces use `https://mcp.eu.courier.com`**, in every install snippet below. The two servers have the same tools; `mcp.courier.com` calls the US API, so an EU key fails there
 - There's one tool per API operation, including template and journey writes. If a tool you need isn't in `tools/list`, use the SDK, CLI, or REST (see [Known gaps](#known-gaps))
 - After setup, confirm with one read call (`notifications_list` or `messages_list`). Don't write to a workspace only to verify setup
 - Qualify tool names with the server name (e.g. `courier:messages_list`) in prompts and docs
