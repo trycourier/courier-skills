@@ -31,7 +31,7 @@ Send only what the user approves, and drop the rest. If the project's instructio
 
 Report through the Courier API, using the first of these that's available:
 
-1. `feedback_create` on the `courier` MCP server (`https://mcp.courier.com`). Docs problems go here too, with `surface: docs`, not to the docs server's `submit_feedback`.
+1. `feedback_create` on the `courier` MCP server (`https://mcp.courier.com`, or `https://mcp.eu.courier.com` for EU workspaces), with the report's fields in `bodyParams`. Docs problems go here too, with `surface: docs`, not to the docs server's `submit_feedback`.
 2. `courier feedback create` (CLI 6.1.0 or later)
 3. `client.feedback.create(...)` (Node and Python SDK 10.1.0 or later)
 

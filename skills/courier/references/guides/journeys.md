@@ -41,7 +41,7 @@ Python is snake_case with the same positional `id`, except invoke: `client.journ
 
 ### SDK shape, Journey-scoped templates
 
-Under `client.journeys.templates.*` and over REST (the MCP tools are `journeys_templates_create`, `journeys_templates_retrieve`, and so on). Argument order differs by method: `create` and `list` take the **journey** id first. Every other method takes the **template** id first, with the journey id as `templateId` in the params object.
+Under `client.journeys.templates.*` and over REST (the MCP tools are `journeys_templates_create`, `journeys_templates_retrieve`, and so on). Argument order differs by method: `create` and `list` take the **journey** id first. Every other method takes the **template** id first, with the journey id as `templateId` in the params object. Over MCP every `journeys_templates_*` tool puts the **journey** id in `pathParams.templateId` and, where it takes one, the template id in `pathParams.notificationId`; swapping them fails with a `404` (journey not found).
 
 | Operation | Node SDK | REST |
 |-----------|----------|------|

@@ -16,7 +16,6 @@ These are aggregates for one template. For one message's timeline, use [cli.md](
 - **There is no bucket-level total.** Sum the rows in a bucket yourself, and guard the division: a quiet bucket has `sent: 0`.
 - **A window past your plan's cap returns `402`, not a truncated series.** Check the cap before widening.
 - **Per-template only.** Workspace-wide means `client.notifications.list()` then one call per template, kept under the plan's requests-per-second limit.
-- **US region only.**
 
 ### Common Mistakes
 
@@ -33,7 +32,7 @@ These are aggregates for one template. For one message's timeline, use [cli.md](
 
 CLI: `courier notifications get-metrics --id <template-id> --lookback P7D --granularity DAY`. See [cli.md](./cli.md#template-metrics).
 
-MCP: `notifications_get_metrics`, with the same window rules.
+MCP: `notifications_get_metrics`, with the same window rules. It works on EU workspaces too, though the tool description still says "US region only".
 
 ## Pick a window and granularity
 

@@ -16,7 +16,7 @@ Examples assume an initialized `client`. Install and API key setup are in [quick
 - **Only Design Studio templates with an email channel.** Anything else returns a `422`. To preview HTML from another platform, wrap it in a template first ([below](#preview-html-from-another-platform)).
 - **It renders the latest draft by default.** Pass `template_version: "published"` for the live version, or a zero-padded published version such as `v002` (`v2` returns a `400`).
 - **Name the devices with exactly one of `device_set_id` or `device_ids`.**
-- **Look up Courier Recommended by name.** Every workspace has one, with a different `pvs_` id in each environment.
+- **Look up Courier Recommended by name.** Most workspaces have one, with a different `pvs_` id in each environment. If it's missing, pick devices from the catalog and pass `device_ids` ([Choose devices](#choose-devices)).
 - **Pass test values in `data`**: `data.profile` fills `{{profile.*}}`, `data.tenant` fills `{{tenant.*}}`, and other keys fill `{{data.*}}`.
 - **Send an `Idempotency-Key`: a new one per run, the same one when retrying a create.** A key reused within 25 hours returns the earlier run; a retry with a new key starts, and bills, a second run.
 - **Runs finish asynchronously**, in 10 to 120 seconds; Outlook clients usually report last. Read the run every 10 seconds for up to 5 minutes. It's done at `COMPLETED` or `FAILED`; each device settles on its own, and one failing device doesn't fail the run.
@@ -47,7 +47,7 @@ Examples assume an initialized `client`. Install and API key setup are in [quick
 ```typescript
 const { results: sets } = await client.previews.listDeviceSets();
 const recommended = sets.find((s) => s.name === "Courier Recommended");
-if (!recommended) throw new Error("No Courier Recommended set in this workspace");
+if (!recommended) throw new Error("No Courier Recommended set: pick devices with listDevices() instead");
 ```
 
 ### 2. Start the run
@@ -66,7 +66,7 @@ const run = await client.notifications.previews.runs.create("nt_01abc123", {
 // run.status === "PENDING", run.device_ids lists the devices it will render
 ```
 
-**CLI:** `courier notifications:previews:runs create --id nt_01abc123 --device-set-id "$SET_ID" --data '{"order_id": "1042"}' --idempotency-key "$(uuidgen)"`. **MCP:** `previews_list_device_sets`, then `notifications_previews_runs_create`.
+**CLI:** `courier notifications:previews:runs create --id nt_01abc123 --device-set-id "$SET_ID" --data '{"order_id": "1042"}' --idempotency-key "$(uuidgen)"`. **MCP:** `previews_list_device_sets`, then `notifications_previews_runs_create` with `{ pathParams: { id: "nt_01abc123" }, bodyParams: { device_set_id, data }, idempotencyKey }`.
 
 Optional: `template_version` (`published`, `v002`) and `locale` (see [Localized previews](#localized-previews)).
 
@@ -99,7 +99,7 @@ for (const r of detail.results) {
 
 **Python:** the same loop with `client.notifications.previews.runs.retrieve(run.id, id=run.template_id)` and `time.sleep(10)`; download each `screenshot_url` as soon as you read it.
 
-**MCP:** `notifications_previews_runs_retrieve` with the template id and run id.
+**MCP:** `notifications_previews_runs_retrieve` with `pathParams.id` (the template) and `pathParams.previewRunId`.
 
 `results` can be empty while the run is in progress; entries appear as devices report, in no fixed order, so match them by `device_id`. Each finished result has a full-size `screenshot_url` and a grid-size `thumbnail_url`. Most screenshots are PNG, but take the file type from `Content-Type`, as above. `detail.template_version` records what was rendered: the published version if the draft matches it, otherwise `draft`.
 
@@ -159,7 +159,7 @@ const device_ids = picks.map((d) => d.id); // 2 devices = 2 previews
 - **Reusable set:** `client.previews.createDeviceSet({ name, device_ids })` (Python: `create_device_set(name=..., device_ids=...)`). It also appears in the editor's **Targets** dropdown.
 - `updateDeviceSet(id, { name, device_ids })` replaces both fields in full. `archiveDeviceSet(id)` archives it; past runs keep their own copy of the devices.
 - **Courier Recommended can't be changed or archived** (`409`). Copy its `device_ids` into your own set to adjust it.
-- MCP: `previews_list_devices`, `previews_create_device_set`, `previews_update_device_set`, `previews_archive_device_set`.
+- MCP: `previews_list_devices`, `previews_list_device_sets`, `previews_retrieve_device_set`, `previews_create_device_set`, `previews_update_device_set`, `previews_archive_device_set`. A set's id goes in `pathParams.deviceSetId`.
 
 ## Preview HTML from another platform
 
