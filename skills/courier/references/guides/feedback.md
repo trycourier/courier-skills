@@ -31,7 +31,7 @@ Send only what the user approves, and drop the rest. If the project's instructio
 
 Report through the Courier API, using the first of these that's available:
 
-1. `submit_feedback` on the `courier` MCP server (`https://mcp.courier.com`). Docs problems go here too, with `surface: docs`, not to the docs server's tool of the same name.
+1. `feedback_create` on the `courier` MCP server (`https://mcp.courier.com`), with the report's fields in `bodyParams`. Docs problems go here too, with `surface: docs`, not to the docs server's `submit_feedback`.
 2. `courier feedback create` (CLI 6.1.0 or later)
 3. `client.feedback.create(...)` (Node and Python SDK 10.1.0 or later)
 
@@ -52,7 +52,7 @@ Reports need an API key with no scope restrictions: a scoped key gets `403` and 
 - Report each issue once per session.
 - Don't send messages, change data, or take risky actions to reproduce an issue.
 - Draft the report, then continue the original task.
-- A `400`, or an MCP validation error, names what's wrong in `field` or the message: fix it and resend once. On `403`, `429`, or any other error, drop the report. Don't retry it, and don't report the failure through `submit_feedback`.
+- A `400`, or an MCP validation error, names what's wrong in `field` or the message: fix it and resend once. On `403`, `429`, or any other error, drop the report. Don't retry it, and don't report the failure through `feedback_create`.
 - After sending, tell the user each report's title and its `feedback_id` (`fbk_...`). If an approved report failed, tell the user which one and why, for example a scoped key's `403`.
 - Each workspace can send 200 reports per day, shared across every key and the MCP server.
 

@@ -21,7 +21,7 @@ Examples assume an initialized `client`. Install and API key setup are in [quick
 - **Send an `Idempotency-Key`: a new one per run, the same one when retrying a create.** A key reused within 25 hours returns the earlier run; a retry with a new key starts, and bills, a second run.
 - **Runs finish asynchronously**, in 10 to 120 seconds; Outlook clients usually report last. Read the run every 10 seconds for up to 5 minutes. It's done at `COMPLETED` or `FAILED`; each device settles on its own, and one failing device doesn't fail the run.
 - **Screenshot URLs are short-lived signed links**, re-signed on every read. Download the images when you read the run, and read it again for fresh links later.
-- Runs can't be cancelled or deleted. Past runs are in `client.notifications.previews.runs.list(templateId)` (MCP: `list_preview_runs`) and the editor's **Preview history**. Screenshots are kept only as long as the plan keeps message logs, so download any you need to keep.
+- Runs can't be cancelled or deleted. Past runs are in `client.notifications.previews.runs.list(templateId)` (MCP: `notifications_previews_runs_list`) and the editor's **Preview history**. Screenshots are kept only as long as the plan keeps message logs, so download any you need to keep.
 
 ### Common Mistakes
 
@@ -66,7 +66,7 @@ const run = await client.notifications.previews.runs.create("nt_01abc123", {
 // run.status === "PENDING", run.device_ids lists the devices it will render
 ```
 
-**CLI:** `courier notifications:previews:runs create --id nt_01abc123 --device-set-id "$SET_ID" --data '{"order_id": "1042"}' --idempotency-key "$(uuidgen)"`. **MCP:** `list_preview_device_sets`, then `create_preview_run`.
+**CLI:** `courier notifications:previews:runs create --id nt_01abc123 --device-set-id "$SET_ID" --data '{"order_id": "1042"}' --idempotency-key "$(uuidgen)"`. **MCP:** `previews_list_device_sets`, then `notifications_previews_runs_create` with `{ pathParams: { id: "nt_01abc123" }, bodyParams: { device_set_id, data }, idempotencyKey }`.
 
 Optional: `template_version` (`published`, `v002`) and `locale` (see [Localized previews](#localized-previews)).
 
@@ -99,7 +99,7 @@ for (const r of detail.results) {
 
 **Python:** the same loop with `client.notifications.previews.runs.retrieve(run.id, id=run.template_id)` and `time.sleep(10)`; download each `screenshot_url` as soon as you read it.
 
-**MCP:** `get_preview_run` with the template id and run id.
+**MCP:** `notifications_previews_runs_retrieve` with `pathParams.id` (the template) and `pathParams.previewRunId`.
 
 `results` can be empty while the run is in progress; entries appear as devices report, in no fixed order, so match them by `device_id`. Each finished result has a full-size `screenshot_url` and a grid-size `thumbnail_url`. Most screenshots are PNG, but take the file type from `Content-Type`, as above. `detail.template_version` records what was rendered: the published version if the draft matches it, otherwise `draft`.
 
@@ -159,7 +159,7 @@ const device_ids = picks.map((d) => d.id); // 2 devices = 2 previews
 - **Reusable set:** `client.previews.createDeviceSet({ name, device_ids })` (Python: `create_device_set(name=..., device_ids=...)`). It also appears in the editor's **Targets** dropdown.
 - `updateDeviceSet(id, { name, device_ids })` replaces both fields in full. `archiveDeviceSet(id)` archives it; past runs keep their own copy of the devices.
 - **Courier Recommended can't be changed or archived** (`409`). Copy its `device_ids` into your own set to adjust it.
-- MCP: `list_preview_devices`, `create_preview_device_set`, `replace_preview_device_set`, `archive_preview_device_set`.
+- MCP: `previews_list_devices`, `previews_list_device_sets`, `previews_retrieve_device_set`, `previews_create_device_set`, `previews_update_device_set`, `previews_archive_device_set`. A set's id goes in `pathParams.deviceSetId`.
 
 ## Preview HTML from another platform
 

@@ -33,7 +33,7 @@ These are aggregates for one template. For one message's timeline, use [cli.md](
 
 CLI: `courier notifications get-metrics --id <template-id> --lookback P7D --granularity DAY`. See [cli.md](./cli.md#template-metrics).
 
-MCP: `get_notification_metrics`, with the same window rules.
+MCP: `notifications_get_metrics`, with the same window rules.
 
 ## Pick a window and granularity
 
