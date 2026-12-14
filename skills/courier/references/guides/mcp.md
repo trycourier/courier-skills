@@ -38,7 +38,7 @@ When to use which source, including the cheaper `.md` page fetch: [Verifying Aga
 ### Rules
 - Auth via the `api_key` header, `Authorization: Bearer <key>`, or `x-api-key`, with a key from [Platform → API Keys](https://app.courier.com/settings/api-keys) in the environment the agent should act on. Use a dedicated key per environment for production or CI
 - **EU workspaces use `https://mcp.eu.courier.com`**, in every install snippet below. The two servers have the same tools; `mcp.courier.com` calls the US API, so an EU key fails there
-- There's one tool per API operation, including template and journey writes. If a tool you need isn't in `tools/list`, use the SDK, CLI, or REST (see [Known gaps](#known-gaps))
+- Every API operation has a tool, named after the SDK method (`client.messages.retrieve()` is `messages_retrieve`). If a tool you need isn't in `tools/list`, the endpoint is newer than the server (see [Known gaps](#known-gaps)): use the SDK, CLI, or REST
 - After setup, confirm with one read call (`notifications_list` or `messages_list`). Don't write to a workspace only to verify setup
 - Qualify tool names with the server name (e.g. `courier:messages_list`) in prompts and docs
 - **Every tool except `send_message` was renamed on 2026-12-08** (`list_messages` became `messages_list`, `create_preview_run` became `notifications_previews_runs_create`). Update allow rules and saved prompts that use the old names
@@ -97,17 +97,18 @@ Point any MCP client at `https://mcp.courier.com` with the key in any of the thr
 
 ## Available Tools
 
-Call the server's `tools/list` for exact names and parameters, or see the docs' [All tools](https://www.courier.com/docs/resources/mcp/tools#all-tools). Names mostly follow the API path as `<resource>_<action>` (`messages_list`, `notifications_create`, `journeys_invoke`, `profiles_create`), with exceptions such as `send_message`, so don't build a name from the pattern. What the names don't tell you:
+Call the server's `tools/list` for exact names and parameters, or see the docs' [All tools](https://www.courier.com/docs/resources/mcp/tools#all-tools). Each tool is named after its SDK method: `client.messages.retrieve()` is `messages_retrieve`, `client.send.message()` is `send_message`. What the names don't tell you:
 
 | Area | Know this |
 |------|-----------|
-| Delivery debugging | `messages_list` (filter with `queryParams.recipient` or `queryParams.traceId`) → `messages_retrieve` → `messages_history` → `messages_content`: the same ladder as the [CLI](./cli.md#debugging-workflow). The list, retrieve and history results carry a reduced set of fields; `messages_content` has the rendered output |
+| Sending | `send_message` does every message send: inline `bodyParams.message.content`, a template in `bodyParams.message.template`, or a list in `bodyParams.message.to.list_id`. There are no separate template or list send tools; broadcasts have their own `broadcasts_*` tools |
+| Delivery debugging | `messages_list` (filter with `queryParams.recipient` or `queryParams.traceId`) → `messages_retrieve` → `messages_history` → `messages_content`: the same ladder as the [CLI](./cli.md#debugging-workflow). There is no trace tool. The list, retrieve and history results carry a reduced set of fields; `messages_content` has the rendered output |
 | Templates | `notifications_publish` publishes the draft or a past version. `notifications_put_locale` writes one locale and merges ([localization.md](./localization.md)). `notifications_get_metrics` follows [metrics.md](./metrics.md)'s window rules |
 | Device Preview | `notifications_previews_runs_create` is billed per device ([device-preview.md](./device-preview.md)) |
 | Journeys | `journeys_create` makes a DRAFT unless `bodyParams.state` is `PUBLISHED`; leave send nodes out until the journey's templates exist, then add them with `journeys_replace`. Publish each template with `journeys_templates_publish` (or create it published) before `journeys_publish`, which doesn't publish them. On every `journeys_templates_*` tool, `pathParams.templateId` is the **journey** id; where there is a `pathParams.notificationId`, that is the template id ([journeys.md](./journeys.md)) |
 | Preferences and digests | `workspace_preferences_list_logs` lists preference changes. Set a topic's digest with `bodyParams.digest` on `workspace_preferences_topics_create` / `workspace_preferences_topics_replace` (both take `pathParams.section_id`). Move a user onto a schedule with `bodyParams.topic.digest_schedule_id` on `users_preferences_update_or_create_topic`. `digests_schedules_release` releases a whole schedule (`pathParams.schedule_id`); `workspace_preferences_topics_release_digest` releases one recipient and topic (`pathParams.section_id` and `topic_id`, `bodyParams.user_id`) |
 | Bulk | `bulk_create_job` (`bodyParams.message.event` required) → `bulk_add_users` → `bulk_run_job`, in that order ([bulk.md](./bulk.md)) |
-| Providers | `providers_update` replaces the whole config. To change one setting, use `providers_patch` (JSON Patch) ([providers.md](./providers.md#update-part-of-a-config-patch)) |
+| Providers | `providers_update` replaces the whole config and clears any field you omit. To change one setting, use `providers_patch` (JSON Patch) ([providers.md](./providers.md#update-part-of-a-config-patch)) |
 | Translations | `translations_retrieve` / `translations_update` are workspace `.po` strings for `{{t}}`, not template translations |
 | Feedback | `feedback_create` sends a report to Courier's team, not a support ticket. Call it only after the user approves the report. It needs a key with no scope restrictions and shares the workspace's 200-a-day limit with the REST endpoint ([feedback.md](./feedback.md)) |
 
