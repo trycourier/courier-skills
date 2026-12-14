@@ -83,8 +83,8 @@ curl https://api.courier.com/bulk/JOB_ID/users -H "Authorization: Bearer $COURIE
 **CLI:** see [cli.md](./cli.md#lists-and-bulk) for `courier bulk create-job / add-users / run-job /
 retrieve-job / list-users`.
 
-**MCP:** `create_bulk_job` → `add_bulk_users` → `run_bulk_job`, plus `get_bulk_job` and
-`list_bulk_users`. See [mcp.md](./mcp.md#available-tools).
+**MCP:** `bulk_create_job` → `bulk_add_users` → `bulk_run_job`, plus `bulk_retrieve_job` and
+`bulk_list_users`. See [mcp.md](./mcp.md#available-tools).
 
 ## Gotchas
 

@@ -130,7 +130,7 @@ await client.notifications.putLocale("es", {
 
 Python: `client.notifications.put_locale("es", id="nt_01abc123", elements=[...])` with the same entries as dicts.
 
-**CLI:** `courier notifications put-locale --id nt_01abc123 --locale-id es --element '{id: elem_01kx4h2jdafq8bk9b0a8x3rt5n, title: Pedido confirmado}'`. **MCP:** `put_notification_locale`.
+**CLI:** `courier notifications put-locale --id nt_01abc123 --locale-id es --element '{id: elem_01kx4h2jdafq8bk9b0a8x3rt5n, title: Pedido confirmado}'`. **MCP:** `notifications_put_locale`.
 
 - **It merges.** Other locales, other elements, and fields you leave out keep their values, so you can send only the strings that changed.
 - **Every `id` must exist.** An unknown id returns a `400` and nothing is written, not even the valid entries.
