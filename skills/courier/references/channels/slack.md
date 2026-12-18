@@ -18,11 +18,15 @@
 
 **Send DM by Email (TypeScript):**
 ```typescript
+// access_token is a required string; fail loudly if the env var is missing
+const slackToken = process.env.SLACK_BOT_TOKEN;
+if (!slackToken) throw new Error("SLACK_BOT_TOKEN is not set");
+
 await client.send.message({
   message: {
     to: {
       slack: {
-        access_token: process.env.SLACK_BOT_TOKEN,
+        access_token: slackToken,
         email: "jane@acme.com"
       }
     },
@@ -33,11 +37,12 @@ await client.send.message({
 
 **Send to Channel (TypeScript):**
 ```typescript
+// slackToken: checked as in Send DM by Email
 await client.send.message({
   message: {
     to: {
       slack: {
-        access_token: process.env.SLACK_BOT_TOKEN,
+        access_token: slackToken,
         channel: "C0123ABCDEF"
       }
     },
@@ -110,7 +115,7 @@ A `ts` in the override doesn't edit anything. The override body goes to Slack's 
 // Schedule with Courier's delay. Slack's post_at isn't read by chat.postMessage
 await client.send.message({
   message: {
-    to: { slack: { access_token: process.env.SLACK_BOT_TOKEN, channel: "C0123ABCDEF" } },
+    to: { slack: { access_token: slackToken, channel: "C0123ABCDEF" } }, // slackToken: checked as in Send DM by Email
     content: { version: "2022-01-01", elements: [{ type: "text", content: "Daily standup reminder!" }] },
     delay: { until: new Date(Date.now() + 60 * 60 * 1000).toISOString() } // 1 hour from now
   }
