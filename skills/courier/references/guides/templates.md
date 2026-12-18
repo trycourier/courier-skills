@@ -14,7 +14,7 @@
 - `PUT /notifications/{id}` is a **full replacement**, every field is required, even if unchanged; omitted fields reset to empty/null, except `alias`: omit it and the template keeps its aliases
 - Elemental version string is always `"2022-01-01"`
 - ElementalContentSugar (`title`/`body`) only works for inline sends. Use the full Elemental format (`version` + `elements`) when creating templates via the API
-- **Wrap template content in `channel` elements** (`{ type: "channel", channel: "email", elements: [...] }`), one per channel. Create rejects flat top-level elements (`400 Template content must place its elements inside a channel block`); `replace` and `putContent` still store them, but Design Studio can't open the result, so wrap on every write. Inline sends accept flat elements. SDK type gaps (`group`, `columns`, styled `text`) and Elemental blocks vs raw HTML: [elemental.md](./elemental.md#channel).
+- **Wrap template content in `channel` elements** (`{ type: "channel", channel: "email", elements: [...] }`), one per channel. Create rejects flat top-level elements (`400 Template content must place its elements inside a channel block`); `replace` and `putContent` still store them, but Design Studio can't open the result, so wrap on every write. Inline sends accept flat elements. SDK type gaps (`group`, `columns`) and Elemental blocks vs raw HTML: [elemental.md](./elemental.md#channel).
 - A template needs a `routing.strategy_id` from your workspace to route through channels: create one with `client.routingStrategies.create(...)` ([routing-strategies.md](./routing-strategies.md)), reuse one from `client.routingStrategies.list()`, or pass `routing: null` on create and attach one later with `notifications.replace`.
 - **Check what `routing` actually came back as.** The create body accepts `routing` in exactly one shape, `{ "strategy_id": "rs_..." }`. Anything else is rejected, and a strategy id that doesn't exist is a `400` (`Routing strategy rs_... not found`). Templates nonetheless turn up with `routing: null` in practice, including ones built in Design Studio, and a template with `routing: null` goes `UNROUTABLE` when sent by id unless the send carries `routing`. Read it back with `GET /notifications/{id}` rather than trusting the create response, and attach one with `PUT /notifications/{id}` (`notifications.replace`) if it's null. On the inbox this surfaces as `UNROUTABLE` / `PROVIDER_ERROR` "No provider(s) courier ... : undefined", see [inbox.md](../channels/inbox.md#troubleshooting).
 - Archive a template with `DELETE /notifications/{id}` (or `client.notifications.archive(id)` in the SDK). Note: `POST /notifications/{id}/archive` does **not** exist and returns 404, the archive operation uses the `DELETE` method.
@@ -363,11 +363,14 @@ const template = await client.notifications.create({
             { type: "meta", title: "Order #{{data.order_id}} Confirmed" },
             { type: "text", content: "Hi {{data.name}}, thanks for your order!", align: "left" },
             {
-              // @ts-expect-error accepted by the API, missing from the SDK type
-              type: "group",
-              loop: "data.items",
+              type: "list",
+              list_type: "unordered",
               elements: [
-                { type: "text", content: "• {{$.item.name}} × {{$.item.qty}} — ${{$.item.price}}", align: "left" }
+                {
+                  type: "list-item",
+                  loop: "data.items", // one bullet per item
+                  elements: [{ type: "string", content: "{{$.item.name}} × {{$.item.qty}}: ${{$.item.price}}" }]
+                }
               ]
             },
             { type: "divider" },
