@@ -17,11 +17,7 @@ Sending *to* the inbox is a channel (`references/channels/inbox.md`); *rendering
 
 **Every behavior claim needs a source.** What an endpoint returns, which status a failure gets, how a template variable resolves: confirm it in the docs, the SDK types, or a call against the API. A support reply or an old example isn't enough, since behavior changes. When the docs and the API disagree, describe what the API does.
 
-**YAML frontmatter descriptions must be wrapped in double quotes**; an unquoted colon-space anywhere in the value makes the file unparseable and the skill silently uninstallable. Before committing a `SKILL.md`, validate the frontmatter with a strict YAML parser, not by eyeballing:
-
-```bash
-node -e 's=require("fs").readFileSync("skills/courier/SKILL.md","utf8");require("js-yaml").load(s.split(/^---$/m)[1])' && echo OK
-```
+**YAML frontmatter descriptions must be wrapped in double quotes**; an unquoted colon-space anywhere in the value makes the file unparseable and the skill silently uninstallable. Before committing a `SKILL.md`, validate the frontmatter with a strict YAML parser, not by eyeballing: `node frontmatter.mjs` in `scripts/validate` (see below).
 
 **A skill's `name:` equals its directory name**, and `SKILL.md` stays lean (under ~4,000 tokens). Depth lives in `references/`, pulled on demand; the entry point routes, it doesn't document everything.
 
@@ -51,3 +47,4 @@ Don't state that MCP lacks a tool as a fact anywhere in the skill. The one place
 - The plugin's manifest is `.claude-plugin/plugin.json`: name, description, version, MCP servers and listing links. The Claude Directory reads it and refuses MCP servers declared in `marketplace.json`, which keeps only the marketplace entry.
 - Bump `version` in `.claude-plugin/plugin.json` in every PR that changes `skills/courier/`, `.claude-plugin/` or `.mcp.json`, since installed copies only update when the version changes: a patch for corrections, a minor version for new coverage. There's no changelog file; the commit subject says what changed.
 - Keep PR descriptions short: what changed and why, in a few lines.
+- Run the checks before you push: `cd scripts/validate && npm ci && npm run check`. CI runs the same on every PR: frontmatter, relative links and anchors, and strict `tsc` on every TypeScript block against the SDK versions pinned in `scripts/validate/package.json`. A block may lean on names from its page (`client`, `app`, `userId`), but anything else that fails to compile is drift. When an SDK ships, bump the pin there and fix what stops compiling. Dead external links are checked weekly (`npm run links:external`).

@@ -203,6 +203,7 @@ A topic can deliver as a digest on a schedule the recipient picks in the hosted 
 For a native page inside your own app, use `<CourierPreferences>` from `@trycourier/courier-react` (React 17: `@trycourier/courier-react-17`). Sign in with a JWT carrying `read:preferences write:preferences` ([auth.md](../inbox/auth.md)); one sign-in covers inbox, toast, and preferences.
 
 ```tsx
+import { useEffect } from "react";
 import { CourierPreferences, useCourier } from "@trycourier/courier-react";
 
 function PreferencePage({ userId, jwt }: { userId: string; jwt: string }) {

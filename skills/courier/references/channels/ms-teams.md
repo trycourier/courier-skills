@@ -46,7 +46,7 @@ Setup creates two app registrations. The first (multitenant) only links the Team
 
 ## Courier Integration
 
-A `channel_id` target can be swapped for `user_id`, `conversation_id` or `email`; the [Templates](#templates) above show a channel send and a card send. Build the card in a Jsonnet block in the template's Teams channel (paste the JSON from the [Adaptive Card Designer](https://adaptivecards.io/designer/)) and pass its values in `data`, not the card itself.
+A `channel_id` target can be swapped for `user_id`, `conversation_id` or `email`; the [Templates](#templates) above show a channel send and a card send. Build the card in a Jsonnet block in the template's Teams channel (paste the JSON from the [Adaptive Card Designer](https://adaptivecards.microsoft.com/designer)) and pass its values in `data`, not the card itself.
 
 ### Via Bot (User DM)
 

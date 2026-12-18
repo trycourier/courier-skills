@@ -87,7 +87,7 @@ Python uses the same method in snake_case (`listVersions` → `list_versions`, `
 | Archive a template | `client.notifications.archive(templateId)` |
 | Get template content (published, draft, or a version) | `client.notifications.retrieveContent(templateId, { version: "draft" \| "published" \| "v001" })`; omit for published |
 | Write one locale's translations (merges) | `client.notifications.putLocale(localeId, { id: templateId, elements: [{ id, ...fields }] })` |
-| Workspace `.po` strings for `{{t}}` (read) | `client.translations.retrieve(locale, { domain: "default" })`. Upload with raw HTTP `text/plain`, see [localization.md](./guides/localization.md#workspace-translation-strings) |
+| Workspace `.po` strings for `{{t}}` | Read: `client.translations.retrieve(locale, { domain: "default" })`. Upload: `client.translations.update(locale, { domain: "default", body: po })` (Node 10.4.0+); Python uploads with raw HTTP `text/plain`, see [localization.md](./guides/localization.md#workspace-translation-strings) |
 | List preview device sets / devices | `client.previews.listDeviceSets()` · `client.previews.listDevices()` |
 | Save a preview device set | `client.previews.createDeviceSet({ name, device_ids })` |
 | Start a Device Preview run | `client.notifications.previews.runs.create(templateId, { device_set_id, data, "Idempotency-Key": key })` |

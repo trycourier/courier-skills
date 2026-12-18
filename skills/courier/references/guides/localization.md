@@ -28,7 +28,7 @@ Examples assume an initialized `client`. Install and API key setup are in [quick
 - Writing translations and never publishing
 - Translating a subject with `content`. The subject is `title` on the `meta` element; `content` returns a `400` naming the field
 - Translating only the text of a conditional subject. Each locale's `title` carries its own `{{#if}}` branch ([elemental.md](./elemental.md#meta))
-- Uploading a `.po` file with the Node SDK's `translations.update` and no `Content-Type` header. It JSON-encodes the string, which stores a broken file (see [Workspace translation strings](#workspace-translation-strings))
+- Uploading a `.po` file with Node SDK older than 10.4.0, or Python's `translations.update`. Both JSON-encode the string, which stores a broken file (see [Workspace translation strings](#workspace-translation-strings))
 - Using `{{t}}` for recipients who have no locale. The send fails
 
 ## How it works
@@ -219,7 +219,7 @@ curl -X PUT "https://api.courier.com/translations/default/es" \
   --data-binary @es.po
 ```
 
-- **Send the `.po` file as the raw body with `Content-Type: text/plain`.** Without that header, the Node SDK's `translations.update` JSON-encodes the string and stores a broken file. To use the SDK, pass the header: `client.translations.update("es", { domain: "default", body: po }, { headers: { "Content-Type": "text/plain" } })`. From Python, use a raw HTTP `PUT` like the one above.
+- **Send the `.po` file as the raw body with `Content-Type: text/plain`.** From Node SDK 10.4.0, `client.translations.update("es", { domain: "default", body: po })` does this. Older Node versions and Python's `translations.update` JSON-encode the string and store a broken file, so upgrade Node, or use a raw HTTP `PUT` like the one above.
 - **The domain is always `default`.** Anything else returns a `400`.
 - Read a locale's file back with `client.translations.retrieve("es", { domain: "default" })` (Python: `client.translations.retrieve("es", domain="default")`) to compare it with your translation system. It comes back as a JSON string, so decode it first (`JSON.parse`, `json.loads`). A file that needs decoding twice was uploaded JSON-encoded and is broken.
 - **`{{t}}` needs a recipient locale with an uploaded file.** With no locale, or a locale that has no file, the send fails with `translate helper: Could not find translations`. A key missing from an uploaded file renders as the key itself.

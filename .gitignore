@@ -15,3 +15,6 @@ __pycache__/
 # Local API keys used for checks; never commit them
 .env
 .env.*
+
+# Snippets extracted by scripts/validate
+scripts/validate/.snippets/

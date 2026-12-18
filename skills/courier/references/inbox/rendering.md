@@ -11,7 +11,7 @@ Sending a message *to* the inbox is server-side. See [inbox.md](../channels/inbo
 ### Rules
 
 - **v8 only.** Check the version first ([Version Check](#version-check-before-you-write-code)); don't write new v7 code because the project already has some.
-- **Auth is a server-minted JWT**, never an API key in client code, with `user_id:{id} inbox:read:messages inbox:write:events`, plus `read:preferences write:preferences` if you also mount preferences. Refresh before expiry, and sign out on user switch. See [auth.md](./auth.md).
+- **Auth is a server-minted JWT**, never an API key in client code, with `user_id:{id} inbox:read:messages inbox:write:events`, plus `read:preferences write:preferences` if you also mount preferences, `write:user-tokens` if a mobile app syncs push tokens, and `read:brands` if the client fetches a brand. Refresh before expiry, and sign out on user switch. See [auth.md](./auth.md).
 - **Built-in components need only `signIn()`.** A custom UI also makes the three calls in [The Model](#the-model), or messages arrive but the UI never changes until reload.
 - **Rule out CSP before working the auth ladder.** A blocked host or a blocked inline style looks exactly like an auth failure, see [Content Security Policy](#content-security-policy).
 - **EU workspaces need different hosts.** There is no `region` option; pass `apiUrls`, see [EU and regional hosts](#eu-and-regional-hosts).
