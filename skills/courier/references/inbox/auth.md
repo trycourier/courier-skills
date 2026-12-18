@@ -49,6 +49,8 @@ JWTs expire based on `expires_in`. Refresh on the client before expiry:
 
 ```tsx
 // Client-side: refresh before expiry
+import { useEffect, useState } from "react";
+
 function useCourierToken(userId: string) {
   const [token, setToken] = useState<string | null>(null);
 
