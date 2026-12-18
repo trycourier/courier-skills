@@ -1,0 +1,54 @@
+name: Validate skill
+
+# Frontmatter, links and anchors, and that the TypeScript snippets compile
+# against the SDK versions pinned in scripts/validate/package.json. Dead
+# external links are checked weekly instead of on every PR, since they
+# depend on other people's sites.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: scripts/validate
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22.18.0"
+          cache: npm
+          cache-dependency-path: scripts/validate/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Frontmatter
+        run: node frontmatter.mjs
+      - name: Links and anchors
+        run: node links.mjs
+      - name: TypeScript snippets compile
+        run: node snippets.mjs
+
+  external-links:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22.18.0"
+          cache: npm
+          cache-dependency-path: scripts/validate/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: node links.mjs --external

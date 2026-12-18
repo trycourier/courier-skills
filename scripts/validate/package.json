@@ -1,0 +1,24 @@
+{
+  "name": "courier-skills-validate",
+  "private": true,
+  "description": "Checks for the Courier skill: SKILL.md frontmatter, links and anchors, and that the TypeScript snippets compile against the pinned SDKs.",
+  "type": "module",
+  "scripts": {
+    "check": "node frontmatter.mjs && node links.mjs && node snippets.mjs",
+    "frontmatter": "node frontmatter.mjs",
+    "links": "node links.mjs",
+    "links:external": "node links.mjs --external",
+    "snippets": "node snippets.mjs"
+  },
+  "devDependencies": {
+    "@trycourier/courier": "10.6.2",
+    "@trycourier/courier-react": "9.3.10",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "github-slugger": "2.0.0",
+    "js-yaml": "4.3.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3"
+  }
+}

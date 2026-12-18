@@ -125,6 +125,7 @@ courier-skills/
 ├── .claude-plugin/marketplace.json   : Claude Code marketplace entry
 ├── .mcp.json                         : Courier docs MCP, shipped with the plugin
 ├── AGENTS.md                         : contributor guide
+├── scripts/validate/                 : CI checks (frontmatter, links, snippets compile)
 └── skills/courier/
     ├── SKILL.md                      : entry point that routes to the right reference
     └── references/
