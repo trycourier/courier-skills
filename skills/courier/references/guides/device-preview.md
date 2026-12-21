@@ -92,7 +92,7 @@ for (const r of detail.results) {
   if (r.status !== "COMPLETED" || !r.screenshot_url) continue;
   const res = await fetch(r.screenshot_url); // download now; the link expires
   if (!res.ok) throw new Error(`Download failed (${res.status}); read the run again for a fresh link`);
-  const ext = (res.headers.get("content-type") ?? "image/png").split("/")[1];
+  const ext = (res.headers.get("content-type") ?? "image/webp").split("/")[1];
   await writeFile(`preview-${r.device_id}.${ext}`, Buffer.from(await res.arrayBuffer()));
 }
 ```
@@ -101,7 +101,7 @@ for (const r of detail.results) {
 
 **MCP:** `notifications_previews_runs_retrieve` with `pathParams.id` (the template) and `pathParams.previewRunId`.
 
-`results` can be empty while the run is in progress; entries appear as devices report, in no fixed order, so match them by `device_id`. Each finished result has a full-size `screenshot_url` and a grid-size `thumbnail_url`. Most screenshots are PNG, but take the file type from `Content-Type`, as above. `detail.template_version` records what was rendered: the published version if the draft matches it, otherwise `draft`.
+`results` can be empty while the run is in progress; entries appear as devices report, in no fixed order, so match them by `device_id`. Each finished result has a full-size `screenshot_url` and a grid-size `thumbnail_url`. Both are WebP files, though older runs can still return PNG. Take the extension from `Content-Type`, as above, not from the file name in the URL. `detail.template_version` records what was rendered: the published version if the draft matches it, otherwise `draft`.
 
 | Run `status` | Meaning |
 |---|---|
